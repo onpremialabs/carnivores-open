@@ -11,8 +11,7 @@ tools/.venv/
 tools/build/
 tools/TrellisStudio.exe
 
-# Datos del juego (no son parte del codigo fuente)
-HUNTDAT/
+# El lanzador original (IceAge.exe) no se sube; HUNTDAT\ si va en el repositorio
 IceAge.exe
 
 # Archivos que crea el juego al ejecutarse

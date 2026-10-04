@@ -21,6 +21,21 @@ En este equipo, `HUNTDAT\` e `IceAge.exe` son **provisionalmente de Carnivores I
 
 Para jugar a Carnivores 2 de verdad, sustituye `HUNTDAT\` por la de una instalación de Carnivores 2 y usa su lanzador. `HUNTDAT\`, `IceAge.exe` y `trophy*.sav` están en `.gitignore`.
 
+## Construir todo desde cero
+
+El repositorio contiene solo el **código fuente y las herramientas**. Incluye la carpeta de datos `HUNTDAT\` (con las criaturas añadidas), pero **no** ningún ejecutable: ni `IceAge.exe` (el lanzador original de Action Forms, que va en `.gitignore`: se toma de tu instalación de Carnivores Ice Age) ni los `.ren` compilados. **Atajo: haz doble clic en `start.bat`** (o ejecútalo desde una terminal). Hace todo lo de la tabla de abajo en orden: compila el juego, instala las librerías de Python, parchea el menú, genera las imágenes de las criaturas y pregunta si quieres generar también el Model Studio. `start.bat studio` genera el Studio sin preguntar y `start.bat play` abre el juego al terminar.
+
+A mano, los pasos son estos, en una carpeta con una instalación de **Carnivores Ice Age** (la que tiene `IceAge.exe` y `HUNTDAT\`) donde se copia este repositorio:
+
+| Qué | Comando | Resultado |
+|---|---|---|
+| Renderer del juego (con la IA, el Yeti, el Indominus, las barras de vida...) | `.\build.ps1` (Direct3D) y `.\build.ps1 -Renderer Soft` (software, el recomendado en Windows actual) | `v_d3d.ren` y `v_soft.ren` en la raíz |
+| Menú original con scroll en HUNT (más de 10 criaturas) | `pip install capstone pefile keystone-engine` y después `python tools\patch_iceage.py IceAge.exe` | `IceAge.exe` parcheado; la copia original queda como `IceAge.orig.exe` |
+| Imágenes y fichas de las criaturas añadidas en el menú | `python tools\make_menu_extras.py` | `HUNTDAT\MENU\PICS\Dino11..21.TGA` y `TXT\DINO11..21` |
+| Carnivores Model Studio | `.\tools\build_studio.ps1` | `tools\TrellisStudio.exe` |
+
+No se genera un `.exe` del juego: el juego se abre con `IceAge.exe`, el lanzador original (parcheado con el comando de arriba), que ejecuta el `.ren`. Los modelos de las criaturas de Carnivores 1/2 (`ALLO.CAR`, `TIREX.CAR`...) y sus entradas en `_RES.TXT` se copian a mano a `HUNTDAT\`; el Indominus Rex está en `models\Indominus_Rex\INDOMINU.CAR`.
+
 ## Si el juego no arranca
 
 - **`Can't open resources file HUNTDAT\_res.txt`:** el renderer necesita la carpeta `HUNTDAT` a su lado. Lo busca en el directorio actual y, si no está, junto al propio `.ren`.
@@ -119,7 +134,7 @@ Mientras dos dinosaurios pelean, [`Combat.cpp`](Combat.cpp) los controla en luga
 - **Token de Hugging Face:** sin cuenta, la cuota gratuita de GPU del Space se agota enseguida. Crea un token gratuito en <https://huggingface.co/settings/tokens> y pégalo en "Token HF" (o defínelo como variable de entorno `HF_TOKEN`).
 - **Especies nuevas en `_RES.TXT`:** usan un número de IA propio a partir de 20 (del 10 al 19 son las del menú de caza) y dos claves nuevas: `like = <IA>` (se comporta y se anima como esa especie) y `wild = <n>` (cuántos aparecen libres en cada partida). Caben 32 especies y 8 armas en total.
 - **Línea de comandos**, para automatizar: `tools\modelgen_cli.py` hace los mismos pasos (`python tools\modelgen_cli.py --help`).
-- **Generar el `.exe`:** `toolsuild_studio.ps1` (crea `tools\.venv` con las dependencias y empaqueta con PyInstaller).
+- **Generar el `.exe`:** `tools\build_studio.ps1` (crea `tools\.venv` con las dependencias y empaqueta con PyInstaller).
 
 ## Utahraptor
 

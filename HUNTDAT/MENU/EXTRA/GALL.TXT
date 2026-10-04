@@ -1,0 +1,5 @@
+Name   : Gallimimus
+Size   : length 13 ft
+Weight : up to 450 lb
+Diet   : omnivore
+Points : 5
