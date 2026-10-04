@@ -1,0 +1,24 @@
+# Salida de build.ps1
+Build/
+/v_d3d.ren
+/v_d3d_debug.ren
+/v_soft.ren
+/v_soft_debug.ren
+__pycache__/
+
+# Model Studio: entorno de Python y salida de tools/build_studio.ps1
+tools/.venv/
+tools/build/
+tools/TrellisStudio.exe
+
+# Datos del juego (no son parte del codigo fuente)
+HUNTDAT/
+IceAge.exe
+
+# Archivos que crea el juego al ejecutarse
+render.log
+carnivor.log
+trophy*.sav
+HUNT*.BMP
+CarnivoresMenu.exe
+IceAge.orig.exe

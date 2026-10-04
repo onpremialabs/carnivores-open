@@ -1,0 +1,9 @@
+# Carnivores Model Studio (tools/studio.py) y tools/modelgen
+numpy>=1.26
+scipy>=1.11
+fast-simplification>=0.1.7
+Pillow>=10.0
+gradio_client>=1.3
+# Solo para generar TrellisStudio.exe (tools/build_studio.ps1)
+pyinstaller>=6.3
+xatlas>=0.0.9
