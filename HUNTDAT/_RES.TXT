@@ -74,6 +74,62 @@ weapons {
 }
 
 
+{
+ name  = 'Magnum'
+ file  = 'pistol.car'
+ pic   = 'bullet3.tga'
+ extra = 1
+ power = 3
+ prec  = 1.1
+ loud  = 1.6
+ rate  = 1.2
+ shots = 6
+}
+
+{
+ name   = 'Frag Grenade'
+ file   = 'pistol.car'
+ pic    = 'bullet4.tga'
+ type   = 'grenade'
+ extra  = 1
+ power  = 12
+ radius = 900
+ fuse   = 2500
+ speed  = 1.5
+ pscale = 0.5
+ loud   = 0.4
+ rate   = 1.0
+ shots  = 4
+}
+
+{
+ name   = 'Throwing Knife'
+ file   = 'x_bow.car'
+ pic    = 'bullet4.tga'
+ type   = 'knife'
+ extra  = 1
+ power  = 5
+ speed  = 2.2
+ pscale = 0.4
+ loud   = 0.1
+ rate   = 1.0
+ shots  = 6
+}
+
+{
+ name   = 'Capture Net'
+ file   = 'rifle.car'
+ pic    = 'bullet4.tga'
+ type   = 'net'
+ extra  = 1
+ radius = 640
+ fuse   = 4000
+ speed  = 1.4
+ pscale = 0.5
+ loud   = 0.1
+ rate   = 1.0
+ shots  = 3
+}
 
 }  //==== end of weapons =========//
 

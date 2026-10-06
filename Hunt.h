@@ -289,6 +289,7 @@ typedef struct _TCharacter  {
   int CombatTarget, CombatHP, CombatTime,
       AttackDelay, HuntDelay, FeedTime, RegenTime;
   int MaxHealth;  // Health when spawned, for the life bar
+  int NetTime, Captured;   // caught in a net (ms left), held until the ship takes it (Projectiles.cpp)
   //=== Yeti / Indominus abilities (IceAge.cpp, Combat.cpp) ===//
   int JumpTime, RoarTime, RoarCool, ControlTime, HideTime;
   float HideX, HideZ;
@@ -388,7 +389,18 @@ typedef struct _TWeapInfo {
 	char Name[48], FName[48], BFName[48];
 	float Power, Prec, Loud, Rate;
 	int Shots, Optic, Fall, TraceC, Reload;
+	int Extra;   // 1 = always carried, the launcher menu does not have to select it
+	int Type;    // WT_BULLET, WT_GRENADE, WT_KNIFE
+	float Speed, Radius, PScale;   // thrown weapons: launch speed (units/ms), blast radius (units), model scale
+	int Fuse;    // grenade: ms until it blows up
 } TWeapInfo;
+
+#define WT_BULLET  0   // instant ray (every firearm)
+#define WT_GRENADE 1   // thrown, bounces, blows up after a fuse or on hitting a dinosaur
+#define WT_KNIFE   2   // thrown, wounds what it hits, sticks in the ground
+#define WT_NET     3   // thrown, catches the nearest dinosaur alive
+
+#define MAX_WEAPONS 10   // chinfo[], BulletPic[], ShotsLeft[] and AmmoMag[] are all sized 10
 
 
 typedef struct _TFogEntity {
@@ -532,6 +544,41 @@ void  LifeBars_Render();   // life bar over every dinosaur in sight (Combat.cpp)
 typedef struct _TLifeBar { int x, y, w; float frac; } TLifeBar;
 void Render_LifeBars(TLifeBar *bars, int count);   // draws them (one per renderer)
 
+//============= Thrown weapons (Projectiles.cpp) ====
+#define MAX_PROJ 24
+typedef struct _TProj {
+	Vector3d pos, vel;
+	int   type, weapon;      // WT_*, index in WeapInfo
+	int   age, fuse;         // ms
+	int   state;             // 0 flying, 1 stuck in the ground
+	float yaw, spin;
+} TProj;
+_EXTORNOT TProj Proj[MAX_PROJ];
+_EXTORNOT int   ProjCount;
+void Proj_Reset();
+void Proj_Throw(int weapon);
+void Proj_Update();
+void Net_Captured(int cindex);   // net hold time is over: the ship comes for it alive
+
+//============= Suit abilities (Suit.cpp) ===========
+#define SUIT_NONE     0
+#define SUIT_ARMOR    1
+#define SUIT_SPEED    2
+#define SUIT_STRENGTH 3
+#define SUIT_CLOAK    4
+_EXTORNOT int   SuitMode;
+_EXTORNOT float SuitEnergy;
+void  Suit_Reset();
+void  Suit_Toggle(int mode);
+void  Suit_Update();
+BOOL  Suit_AbsorbHit();
+void  Suit_OnShoot();
+BOOL  Suit_Cloaked();
+float Suit_SpeedMul();
+float Suit_JumpMul();
+float Suit_DamageMul();
+BOOL  Suit_HudBar(TLifeBar *bar);
+
 //============= Ice Age species AI (IceAge.cpp) ====
 // Used when _res.txt describes the Carnivores Ice Age animals (IceAgeMode)
 #define IA_FLEE    0   // runs away from the hunter
@@ -654,7 +701,9 @@ void LoadResourcesScript();
 void InitEngine();
 void ShutDownEngine();
 void ProcessSyncro();
+void DamageCharacter(int dino, float power, BOOL mort);   // Game.cpp
 void AddShipTask(int);
+void QueueShipPickup(int);
 void LoadTrophy();
 //void LoadPlayersInfo();
 void SaveTrophy();
@@ -765,7 +814,10 @@ _EXTORNOT TCharacterInfo WCircleModel;
 _EXTORNOT TModel *CompasModel;
 _EXTORNOT TModel *Binocular;
 _EXTORNOT TDinoInfo DinoInfo[32];
-_EXTORNOT TWeapInfo WeapInfo[8];
+_EXTORNOT TWeapInfo WeapInfo[MAX_WEAPONS];
+
+// selected in the launcher (WeaponPres bitmask) or flagged "extra" in _RES.TXT
+#define WEAPON_AVAILABLE(w) ( ((w) < TotalW) && ( (WeaponPres & (1<<(w))) || WeapInfo[w].Extra ) )
 _EXTORNOT TCharacterInfo ShipModel;
 _EXTORNOT int AI_to_CIndex[32];
 _EXTORNOT BOOL IceAgeMode;   // set by ReadCharacters() when the species are the Ice Age ones

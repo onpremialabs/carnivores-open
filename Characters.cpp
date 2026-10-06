@@ -195,6 +195,8 @@ void ResetCharacter(TCharacter *cptr)
 	 if (OptAgres>128) cptr->Health= (cptr->Health*OptAgres)/128;
 
 	 cptr->MaxHealth = cptr->Health;
+	 cptr->NetTime = 0;
+	 cptr->Captured = 0;
 
 	 cptr->scale =  (float)(DinoInfo[cptr->CType].Scale0 + rRand(DinoInfo[cptr->CType].ScaleA)) / 1000.f;
 	 if (IceAgeMode) {
@@ -209,8 +211,9 @@ void ResetCharacter(TCharacter *cptr)
 void AddDeadBody(TCharacter *cptr, int phase)
 {
    if (!MyHealth) return;
+   if (cptr && Suit_AbsorbHit()) return;   // armor mode: the bite does not kill
 
-   if (ExitTime) 
+   if (ExitTime)
 	  AddMessage("Transportation cancelled.");  
    ExitTime = 0;
 
@@ -4344,8 +4347,23 @@ void AnimateCharacters()
 		   }
 	   }
 
-   if (cptr->Health && Combat_Animate(CurDino)) continue;
-   if (IceAgeMode && IA_Animate(cptr)) continue;
+   // caught in a net: it struggles on the spot and can not attack or flee
+   BOOL netted = cptr->Health && (cptr->NetTime > 0 || cptr->Captured);
+   float netx = cptr->pos.x, netz = cptr->pos.z;
+   if (netted) {
+	   if (cptr->NetTime > 0) {
+		   cptr->NetTime -= TimeDt;
+		   if (cptr->NetTime <= 0) { cptr->NetTime = 0; Net_Captured(CurDino); }
+	   }
+	   cptr->State = 0;
+	   cptr->CombatTarget = -1;
+   }
+
+   if (!netted && cptr->Health && Combat_Animate(CurDino)) continue;
+   if (IceAgeMode && IA_Animate(cptr)) {
+	   if (netted) { cptr->pos.x = netx; cptr->pos.z = netz; cptr->vspeed = 0; }
+	   continue;
+   }
 
    switch (cptr->AI) {
 	case AI_MOSH : if (cptr->Health) AnimateMosh(cptr); else AnimateMoshDead(cptr);
@@ -4385,6 +4403,7 @@ void AnimateCharacters()
 
     case 0       : AnimateHuntDead(cptr); break;			 	
    }
+   if (netted) { cptr->pos.x = netx; cptr->pos.z = netz; cptr->vspeed = 0; }
   }   
 }  
 
@@ -4420,7 +4439,7 @@ void CheckAfraid()
    Vector3d ppos, plook, clook, wlook, rlook;
    ppos = PlayerPos;
 
-   if (DEBUG || UNDERWATER || ObservMode) return;
+   if (DEBUG || UNDERWATER || ObservMode || Suit_Cloaked()) return;
 
    plook.y = 0;
    plook.x = (float) sin(CameraAlpha);

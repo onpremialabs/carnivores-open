@@ -4403,6 +4403,38 @@ void RenderShipPost()
 
 
 
+// Thrown weapons (Projectiles.cpp), drawn with the weapon's own model
+void RenderProjectilesPost()
+{
+   for (int i=0; i<ProjCount; i++) {
+      TProj *p = &Proj[i];
+      TCharacterInfo &ci = Weapon.chinfo[p->weapon];
+      if (!ci.mptr || !ci.Animation[0].AniTime) continue;
+
+      Vector3d rpos;
+      rpos.x = p->pos.x - CameraX;
+      rpos.y = p->pos.y - CameraY;
+      rpos.z = p->pos.z - CameraZ;
+
+      float zs = VectorLength(rpos);
+      if (zs > ctViewR*256) continue;
+      if (FOGON) CalcFogLevel_Gradient(rpos);
+
+      rpos = RotateVector(rpos);
+      if (rpos.z > BackViewR) continue;
+      if (fabs(rpos.x) > -rpos.z + BackViewR) continue;
+      if (fabs(rpos.y) > -rpos.z + BackViewR) continue;
+
+      GlassL = 0;
+      waterclip = FALSE;
+      float sc = WeapInfo[p->weapon].PScale > 0.f ? WeapInfo[p->weapon].PScale : 0.35f;
+      CreateMorphedModel(ci.mptr, &ci.Animation[0], 0, sc);
+      RenderModelClip(ci.mptr, rpos.x, rpos.y, rpos.z, 210, 0,
+                      -(p->yaw + p->spin) + pi / 2 + CameraAlpha, CameraBeta);
+   }
+}
+
+
 void Render3DHardwarePosts()
 {
 	   
@@ -4455,6 +4487,8 @@ void Render3DHardwarePosts()
       RenderShipPost();
    }
 NOSHIP: ;
+
+   RenderProjectilesPost();
 
    SunLight *= GetTraceK(SunScrX, SunScrY);   
 }

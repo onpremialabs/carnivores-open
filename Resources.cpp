@@ -1418,8 +1418,8 @@ void LoadCharacters()
 			}
 
 
-	for (c=0; c<TotalW; c++) 
-		if (WeaponPres & (1<<c)) 	{			
+	for (c=0; c<TotalW; c++)
+		if (WEAPON_AVAILABLE(c)) 	{
 			if (!Weapon.chinfo[c].mptr) {
 			  wsprintf(logt, "HUNTDAT\\WEAPONS\\%s", WeapInfo[c].FName);
               LoadCharacterInfo(Weapon.chinfo[c], logt);
@@ -1462,10 +1462,12 @@ void ReInitGame()
 	Wind.alpha = rRand(1024) * 2.f * pi / 1024.f;
 	Wind.speed = 10;
 	MyHealth = MAX_HEALTH;
+	Suit_Reset();
+	Proj_Reset();
 	TargetWeapon = -1;
 
 	for (int w=0; w<TotalW; w++)
-		if ( WeaponPres & (1<<w) ) {
+		if ( WEAPON_AVAILABLE(w) ) {
 		   ShotsLeft[w] = WeapInfo[w].Shots;	
 		   if (DoubleAmmo) AmmoMag[w] = 1;
 		   if (TargetWeapon==-1) TargetWeapon=w;
@@ -1848,18 +1850,19 @@ static void ReadScriptText(char *value, char *dst)
 void ReadWeapons(FILE *stream)
 {
 	TotalW = 0;
-	TWeapInfo extra;  // blocks past the 8th are read here and dropped
+	TWeapInfo extra;  // blocks past MAX_WEAPONS are read here and dropped
 	ZeroMemory(&extra, sizeof(extra));
 	char line[256], key[32], *value;
     while (fgets( line, 255, stream)) 
 	{		
 		if (strstr(line, "}")) break;
 		if (strstr(line, "{")) {
-			TWeapInfo *w = (TotalW < 8) ? &WeapInfo[TotalW] : &extra;
+			TWeapInfo *w = (TotalW < MAX_WEAPONS) ? &WeapInfo[TotalW] : &extra;
+				ZeroMemory(w, sizeof(TWeapInfo));
 			while (fgets( line, 255, stream)) {
 				if (strstr(line, "}")) {
-					if (TotalW < 8) TotalW++;
-					else PrintLog("_res.txt: more than 8 weapons, the extra ones are ignored\n");
+					if (TotalW < MAX_WEAPONS) TotalW++;
+					else PrintLog("_res.txt: more than 10 weapons, the extra ones are ignored\n");
 					break;
 				}
 				value = SplitScriptLine(line, key);
@@ -1877,6 +1880,19 @@ void ReadWeapons(FILE *stream)
 				if (!strcmp(key, "trace"))  w->TraceC=        atoi(value)-1;
 				if (!strcmp(key, "optic"))  w->Optic =        atoi(value);
 				if (!strcmp(key, "fall"))   w->Fall  =        atoi(value);
+				if (!strcmp(key, "extra"))  w->Extra =        atoi(value);
+				if (!strcmp(key, "type"))   {
+					char tn[32] = "";
+					ReadScriptText(value, tn);
+					if (!stricmp(tn, "grenade")) w->Type = WT_GRENADE;
+					else if (!stricmp(tn, "knife")) w->Type = WT_KNIFE;
+					else if (!stricmp(tn, "net")) w->Type = WT_NET;
+					else w->Type = WT_BULLET;
+				}
+				if (!strcmp(key, "speed"))  w->Speed  = (float)atof(value);
+				if (!strcmp(key, "radius")) w->Radius = (float)atof(value);
+				if (!strcmp(key, "pscale")) w->PScale = (float)atof(value);
+				if (!strcmp(key, "fuse"))   w->Fuse   =        atoi(value);
 			}
 		}
 	}

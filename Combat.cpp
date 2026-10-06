@@ -180,7 +180,7 @@ static BOOL CanFight(int index)
 {
   if (index < 0 || index >= ChCount) return FALSE;
   TCharacter *cptr = &Characters[index];
-  return cptr->Health && cptr->StateF != 0xFF && cptr->State == 0 &&
+  return cptr->Health && cptr->StateF != 0xFF && cptr->State == 0 && !cptr->NetTime && !cptr->Captured &&
          GetCombatInfo(cptr).Role != ROLE_NONE;
 }
 
@@ -762,7 +762,7 @@ void LifeBars_Render()
 {
   if (TrophyMode || MyHealth <= 0 || DemoPoint.DemoTime) return;
 
-  TLifeBar bars[MAX_LIFEBARS];
+  TLifeBar bars[MAX_LIFEBARS + 1];   // + the suit energy bar
   int n = 0;
   for (int c=0; c<ChCount && n<MAX_LIFEBARS; c++) {
     TCharacter *cptr = &Characters[c];
@@ -795,6 +795,7 @@ void LifeBars_Render()
     bars[n].frac = Combat_LifeFraction(cptr);
     n++;
   }
+  if (Suit_HudBar(&bars[n])) n++;
   if (n) Render_LifeBars(bars, n);
 }
 

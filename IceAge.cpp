@@ -192,7 +192,7 @@ static void Stand(TCharacter *cptr, const TIAProf *P)
 // The hunter's senses: a Yeti smells him from far away and keeps on his trail
 static void SmartSenses(TCharacter *cptr)
 {
-  if (ObservMode) return;          // an observer is not prey
+  if (ObservMode || Suit_Cloaked()) return;   // an observer is not prey, a cloaked hunter is not seen
   float dx = PlayerX - cptr->pos.x;
   float dz = PlayerZ - cptr->pos.z;
   float d  = (float)sqrt(dx*dx + dz*dz);

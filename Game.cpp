@@ -477,19 +477,28 @@ void AddWCircle(float x, float z, float scale)
 }
 
 
+// Calls the ship for a dead character. Any cause of death, any terrain, tranquilized or not.
+// Safe to call repeatedly: a body already queued or on board is ignored.
+void QueueShipPickup(int cindex)
+{
+  if (cindex < 0 || cindex >= ChCount) return;
+  TCharacter *cptr = &Characters[cindex];
+  if ((cptr->Health && !cptr->Captured) || !cptr->CType || cptr->StateF == 0xFF) return;  // CType 0 is the hunter
+  if (ShipTask.tcount >= 255) return;
+  if (Ship.State != -1 && Ship.cindex == cindex) return;
+  for (int t=0; t<ShipTask.tcount; t++)
+    if (ShipTask.clist[t] == cindex) return;
+
+  ShipTask.clist[ShipTask.tcount] = cindex;
+  ShipTask.tcount++;
+  AddVoicev(ShipModel.SoundFX[3].length,
+	        ShipModel.SoundFX[3].lpData, 256);
+}
+
+
 void AddShipTask(int cindex)
 {
-  TCharacter *cptr = &Characters[cindex];
-
-  BOOL TROPHYON  = (GetLandUpH(cptr->pos.x, cptr->pos.z) - GetLandH(cptr->pos.x, cptr->pos.z) < 100) && 
-	               (!Tranq);
-
-  if (TROPHYON) {
-     ShipTask.clist[ShipTask.tcount] = cindex;
-     ShipTask.tcount++;
-	 AddVoicev(ShipModel.SoundFX[3].length,
-		       ShipModel.SoundFX[3].lpData, 256);
-  }
+  QueueShipPickup(cindex);
 
   //===== trophy =======//
   SYSTEMTIME st;
@@ -1151,39 +1160,46 @@ ENDTRACE:
   AddElements(bx, by, bz, partBlood, 4 + WeapInfo[CurrentWeapon].Power*4);  
   if (!Characters[ShotDino].Health) return;
 
-//======= character damage =========//
-  
+  DamageCharacter(ShotDino, WeapInfo[CurrentWeapon].Power * Suit_DamageMul(), mort);
+}
 
-  if (mort) Characters[ShotDino].Health = 0; 
-       else Characters[ShotDino].Health-=WeapInfo[CurrentWeapon].Power;
-  if (Characters[ShotDino].Health<0) Characters[ShotDino].Health=0;
+
+// Applies damage to a character, with the consequences of wounding or killing it
+// (shot, thrown knife, grenade blast). power is in Health points; mort = instant kill.
+void DamageCharacter(int dino, float power, BOOL mort)
+{
+  if (dino < 0 || dino >= ChCount || !Characters[dino].Health) return;
+
+  if (mort) Characters[dino].Health = 0; 
+       else Characters[dino].Health-=power;
+  if (Characters[dino].Health<0) Characters[dino].Health=0;
 
     
-   if (!Characters[ShotDino].Health) {	 	 
-	   if (Characters[ShotDino].AI>=10) {
+   if (!Characters[dino].Health) {	 	 
+	   if (Characters[dino].AI>=10) {
 	   TrophyRoom.Last.success++;
-	   AddShipTask(ShotDino);	   
+	   AddShipTask(dino);	   
 	   } 	   
 
-	 if (Characters[ShotDino].AI<10) 
-	     Characters_AddSecondaryOne(Characters[ShotDino].CType);
+	 if (Characters[dino].AI<10) 
+	     Characters_AddSecondaryOne(Characters[dino].CType);
      	 
 	}
 	else {
-	 Characters[ShotDino].AfraidTime = 60*1000;
-	 if (!IS_TREX(&Characters[ShotDino]) || Characters[ShotDino].State==0)
-        Characters[ShotDino].State = 2;	 
+	 Characters[dino].AfraidTime = 60*1000;
+	 if (!IS_TREX(&Characters[dino]) || Characters[dino].State==0)
+        Characters[dino].State = 2;	 
 	 
-	 if (Characters[ShotDino].AI != AI_BRACH)
-           Characters[ShotDino].BloodTTime+=90000;
+	 if (Characters[dino].AI != AI_BRACH)
+           Characters[dino].BloodTTime+=90000;
 	   
 	}   
 
-   if (IS_TREX(&Characters[ShotDino])) 
-	if (Characters[ShotDino].State) 
-	   Characters[ShotDino].State = 5;
+   if (IS_TREX(&Characters[dino])) 
+	if (Characters[dino].State) 
+	   Characters[dino].State = 5;
 	else
-	   Characters[ShotDino].State = 1;
+	   Characters[dino].State = 1;
 }
 
 
@@ -1197,6 +1213,7 @@ void RemoveCharacter(int index)
 
   for (int c=0; c<ShipTask.tcount; c++)
 	 if (ShipTask.clist[c]>index) ShipTask.clist[c]--;
+  if (Ship.State != -1 && Ship.cindex > index) Ship.cindex--;
 
   Combat_OnCharacterRemoved(index);
 }
@@ -1204,6 +1221,10 @@ void RemoveCharacter(int index)
 
 void AnimateShip()
 {
+  // Safety net: whatever killed it (player, other dinosaurs, tranquilizer), the ship collects it
+  for (int c=0; c<ChCount; c++)
+    if (!Characters[c].Health) QueueShipPickup(c);
+
   if (Ship.State==-1) {
 	  SetAmbient3d(0,0, 0,0,0);
 	  if (!ShipTask.tcount) return; 
@@ -1542,6 +1563,8 @@ void AnimateProcesses()
 	  if (CallLockTime<0) CallLockTime=0;
   }
 
+  Suit_Update();
+  Proj_Update();
   CheckAfraid();
   AnimateShip();
   if (TrophyMode)

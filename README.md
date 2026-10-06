@@ -121,6 +121,48 @@ Mientras dos dinosaurios pelean, [`Combat.cpp`](Combat.cpp) los controla en luga
 - Los voladores y el Brachiosaurus no participan.
 - Las especies nuevas pelean como la especie de su `like`.
 
+## Armas, habilidades y nave
+
+### Armas (`_RES.TXT`)
+
+Cada arma es un bloque de la sección `weapons`. El orden fija su número: las seis originales ocupan las teclas **1 a 6** y las siguientes las **7, 8, 9 y 0**. El máximo es **10** armas (los bloques de más se ignoran con un aviso en el log).
+
+| Clave | Efecto |
+|---|---|
+| `name`, `file`, `pic` | Nombre, modelo `.CAR` en `HUNTDAT\WEAPONS\` e icono de munición `.TGA` |
+| `power`, `prec`, `loud`, `rate`, `shots`, `reload`, `trace`, `optic`, `fall` | Estadísticas de las armas de fuego (daño, precisión, ruido, cadencia, munición, recarga, perdigones, mira, caída) |
+| `extra = 1` | El arma se lleva siempre. Sin esto solo entra si el lanzador la selecciona (`wep=`), y su menú solo conoce las seis originales |
+| `type` | `'bullet'` (por defecto), `'grenade'`, `'knife'` o `'net'` |
+| `speed` | Velocidad de lanzamiento (unidades/ms) |
+| `radius` | Granada: radio de la explosión. Red: alcance para atrapar (unidades; 256 = una celda) |
+| `fuse` | Granada: ms hasta explotar. Red: ms que sujeta al dinosaurio |
+| `pscale` | Escala del modelo del objeto lanzado |
+
+Los tipos lanzables ([`Projectiles.cpp`](Projectiles.cpp)) se trazan en cada fotograma contra el terreno, el escenario y los dinosaurios:
+
+| Tipo | Comportamiento |
+|---|---|
+| `grenade` | Sale en arco, rebota y explota al acabar la mecha o al tocar un dinosaurio. Daña a todos los del radio (`power` en el centro, menos hacia el borde). **No daña al cazador** |
+| `knife` | Hiere al dinosaurio que golpea (en la cabeza lo mata de golpe) o se clava 8 s en el suelo |
+| `net` | Atrapa al dinosaurio que golpea, o al cazable más cercano dentro de `radius`. Forcejea en el sitio, sin atacar ni huir. Al acabar `fuse` cuenta como **capturado**: la nave lo recoge vivo y la puntuación se multiplica por 1,5. Solo atrapa especies cazables (IA 10 o más) |
+
+El objeto lanzado se dibuja con el modelo del propio arma, escalado con `pscale`. Solo se ve en el renderer D3D; en el de software el lanzamiento funciona, pero no se dibuja. Las armas de ejemplo de `_RES.TXT` (Magnum, Frag Grenade, Throwing Knife y Capture Net) reutilizan modelos de otras armas: sustituye `file` por un `.CAR` propio.
+
+### Habilidades del traje ([`Suit.cpp`](Suit.cpp))
+
+Un modo a la vez; pulsar la misma tecla lo apaga. Todos gastan energía (0 a 100) mientras están activos, y sin ningún modo se recarga tras 1,2 s. Si se agota, el traje queda bloqueado hasta recuperar 25. La barra de energía sale bajo el texto de mensajes.
+
+| Tecla | Modo | Efecto | Gasto |
+|---|---|---|---|
+| F1 | Armadura | Absorbe la mordida que mataría al cazador (no el ahogamiento ni la niebla mortal) | 30 por mordida y 3/s |
+| F2 | Velocidad | Camina y corre ×1,8 | 14/s |
+| F3 | Fuerza | Salto ×1,9 y daño de los disparos ×1,6 | 7/s |
+| F4 | Invisibilidad | Los dinosaurios no te detectan; disparar la rompe | 11/s |
+
+### Nave de recogida
+
+La nave recoge **a todos los dinosaurios muertos**, sea cual sea la causa (disparo, pelea entre dinosaurios, explosión, cuchillo o tranquilizante), y a los capturados con red. Se llama una sola vez por cuerpo, y una red de seguridad en `AnimateShip()` encola cualquier muerto que no se haya avisado.
+
 ## Nuevos dinosaurios y armas con TRELLIS 2
 
 **`tools\TrellisStudio.exe`** convierte una imagen en un dinosaurio o un arma jugable:
@@ -132,7 +174,7 @@ Mientras dos dinosaurios pelean, [`Combat.cpp`](Combat.cpp) los controla en luga
 5. **Probar en escenario:** abre una partida en la zona elegida, con tres ejemplares junto al cazador o con el arma nueva en la mano.
 
 - **Token de Hugging Face:** sin cuenta, la cuota gratuita de GPU del Space se agota enseguida. Crea un token gratuito en <https://huggingface.co/settings/tokens> y pégalo en "Token HF" (o defínelo como variable de entorno `HF_TOKEN`).
-- **Especies nuevas en `_RES.TXT`:** usan un número de IA propio a partir de 20 (del 10 al 19 son las del menú de caza) y dos claves nuevas: `like = <IA>` (se comporta y se anima como esa especie) y `wild = <n>` (cuántos aparecen libres en cada partida). Caben 32 especies y 8 armas en total.
+- **Especies nuevas en `_RES.TXT`:** usan un número de IA propio a partir de 20 (del 10 al 19 son las del menú de caza) y dos claves nuevas: `like = <IA>` (se comporta y se anima como esa especie) y `wild = <n>` (cuántos aparecen libres en cada partida). Caben 32 especies y 10 armas en total.
 - **Línea de comandos**, para automatizar: `tools\modelgen_cli.py` hace los mismos pasos (`python tools\modelgen_cli.py --help`).
 - **Generar el `.exe`:** `tools\build_studio.ps1` (crea `tools\.venv` con las dependencias y empaqueta con PyInstaller).
 
@@ -157,7 +199,9 @@ Sin esa entrada, el juego funciona igual que el original, sin Utahraptors.
 | `Hunt2.cpp`, `Hunt.h` | Punto de entrada (`WinMain`), bucle principal y tipos globales |
 | `Characters.cpp` | IA de cada especie y colocación de dinosaurios |
 | `Combat.cpp` | Peleas entre dinosaurios |
-| `Game.cpp` | Parámetros de línea de comandos, disparos, trofeos y nave |
+| `Game.cpp` | Parámetros de línea de comandos, disparos, daño, trofeos y nave |
+| `Projectiles.cpp` | Armas lanzables: granada, cuchillo y red |
+| `Suit.cpp` | Habilidades del traje: armadura, velocidad, fuerza e invisibilidad |
 | `Resources.cpp` | Carga de `_RES.TXT`, mapas, modelos `.CAR`, texturas y sonidos |
 | `Interface.cpp` | Ventana de carga, textos y errores (`DoHalt`) |
 | `renderd3d.cpp`, `RenderSoft.cpp` (+ `renderasm.cpp`), `Render3DFX.cpp` | Renderers; se elige uno con `_d3d`, `_soft` o `_3dfx` |
@@ -182,5 +226,11 @@ Sin esa entrada, el juego funciona igual que el original, sin Utahraptors.
 - Comprobar que el lanzador original tolera una especie extra en `_RES.TXT`.
 - Probar el renderer por software: su ensamblador en línea modifica `ebp` (aviso C4731) y podría fallar con el optimizador moderno.
 - Con el tranquilizante, los dinosaurios muertos en peleas aparecen dormidos en vez de muertos.
+
+- Probar en partida la nave para todos los muertos, las armas lanzables, la red y las habilidades del traje: no se han ejecutado, solo compilado. Los valores (energías, velocidades, daños) son estimaciones.
+- Granada, cuchillo y red no tienen modelo propio y se dibujan con el del arma. Orientación y tamaño sin verificar.
+- Con la armadura puesta, el dinosaurio que muerde repite su animación de matar sin efecto y puede volver a atacar.
+- La captura con red no crea trofeo en la sala.
+- Comprobar que el lanzador original tolera las armas extra de `_RES.TXT` (la clave `extra` y los bloques 7 a 10).
 
 La lista completa está en [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md#136-verificación-y-pendientes).

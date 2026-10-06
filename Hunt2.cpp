@@ -738,9 +738,13 @@ LONG APIENTRY MainWndProc( HWND hWnd, UINT message, UINT wParam, LONG lParam)
 		  case '3': 
 		  case '4': 
 		  case '5': 
-		  case '6':		  {			  
+		  case '6':
+		  case '7':
+		  case '8':
+		  case '9':
+		  case '0':		  {
 			  if (Weapon.FTime) break;
-			  int w = ((int)wParam ) - '1';
+			  int w = ((int)wParam == '0') ? 9 : ((int)wParam ) - '1';
 			  if (!ShotsLeft[w]) {
 				  AddMessage("No weapon");
 				  break;
@@ -752,6 +756,11 @@ LONG APIENTRY MainWndProc( HWND hWnd, UINT message, UINT wParam, LONG lParam)
 			  break; 
 			}
 			  
+		  case VK_F1: Suit_Toggle(SUIT_ARMOR);    break;
+		  case VK_F2: Suit_Toggle(SUIT_SPEED);    break;
+		  case VK_F3: Suit_Toggle(SUIT_STRENGTH); break;
+		  case VK_F4: Suit_Toggle(SUIT_CLOAK);    break;
+
 		  case 'U': if (DEBUG) ChangeViewR(0, 0, -2); break;
           case 'I': if (DEBUG) ChangeViewR(0, 0, +2); break;
           case 'O': if (DEBUG) ChangeViewR(0, -2, 0); break;
@@ -925,8 +934,10 @@ void ProcessShoot()
      AddVoicev(wptr->chinfo[CurrentWeapon].SoundFX[1].length,
                wptr->chinfo[CurrentWeapon].SoundFX[1].lpData, 256);
 	 TrophyRoom.Last.smade++;
+	 Suit_OnShoot();   // firing gives the cloaked hunter away
      
-for (int s=0; s<=WeapInfo[CurrentWeapon].TraceC; s++) {
+if (WeapInfo[CurrentWeapon].Type != WT_BULLET) Proj_Throw(CurrentWeapon);
+else for (int s=0; s<=WeapInfo[CurrentWeapon].TraceC; s++) {
 	 float rA = 0;
 	 float rB = 0;
 	 
@@ -1072,7 +1083,7 @@ void ProcessPlayerMovement()
 
    if (KeyFlags & kfJump) 
      if (YSpeed == 0 && !SWIM) {      
-       YSpeed = 600 + (float)fabs(VSpeed) * 600;
+       YSpeed = (600 + (float)fabs(VSpeed) * 600) * Suit_JumpMul();
 	   AddVoicev(fxJump.length, fxJump.lpData, 256);
      }
 
@@ -1108,13 +1119,13 @@ void ProcessPlayerMovement()
    }   
    
    Vector3d sv = nv;
-   nv.x*=(float)TimeDt*VSpeed;
-   nv.y*=(float)TimeDt*VSpeed;
-   nv.z*=(float)TimeDt*VSpeed;
+   nv.x*=(float)TimeDt*VSpeed*Suit_SpeedMul();
+   nv.y*=(float)TimeDt*VSpeed*Suit_SpeedMul();
+   nv.z*=(float)TimeDt*VSpeed*Suit_SpeedMul();
 
-   sv.x*=(float)TimeDt*SSpeed;
+   sv.x*=(float)TimeDt*SSpeed*Suit_SpeedMul();
    sv.y=0;
-   sv.z*=(float)TimeDt*SSpeed;
+   sv.z*=(float)TimeDt*SSpeed*Suit_SpeedMul();
 
    if (!TrophyMode) {
      TrophyRoom.Last.path+=(TimeDt*VSpeed) / 128.f;

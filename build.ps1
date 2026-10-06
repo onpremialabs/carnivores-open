@@ -98,7 +98,7 @@ $rel = "Build\$config"
 $outName = if ($DebugBuild) { "${name}_debug" } else { $name }
 
 $sources = 'Audio_DLL.cpp', 'Characters.cpp', 'Combat.cpp', 'Game.cpp', 'Hunt2.cpp', 'IceAge.cpp', 'Interface.cpp',
-           'mathematics.cpp', 'Render3DFX.cpp', 'renderd3d.cpp', 'RenderSoft.cpp', 'Resources.cpp'
+           'mathematics.cpp', 'Render3DFX.cpp', 'renderd3d.cpp', 'RenderSoft.cpp', 'Projectiles.cpp', 'Resources.cpp', 'Suit.cpp'
 # Cualquier cambio en estos obliga a recompilar todo (renderasm.cpp se incluye desde RenderSoft.cpp;
 # build.ps1 porque contiene las opciones del compilador)
 $headers = 'Hunt.h', 'Audio.h', 'resource.h', 'renderasm.cpp', 'build.ps1' | ForEach-Object { Join-Path $root $_ }
