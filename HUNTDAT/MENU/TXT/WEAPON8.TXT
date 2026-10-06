@@ -1,0 +1,6 @@
+Weapon : Frag Grenade
+
+Thrown in an arc. It bounces and explodes
+after a short fuse, or when it touches a
+dinosaur, hurting everything around it.
+Keys 1-0 select weapons. Very loud.

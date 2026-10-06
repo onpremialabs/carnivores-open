@@ -1,0 +1,6 @@
+Weapon : Magnum
+
+Heavy handgun. More damage and more noise
+than the pistol, with only six shots per
+magazine. Good against mid-size dinosaurs
+at medium range.

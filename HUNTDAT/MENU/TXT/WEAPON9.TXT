@@ -1,0 +1,5 @@
+Weapon : Throwing Knife
+
+Silent. Wounds the animal it hits, and a
+hit on the head kills at once. If it misses
+it sticks in the ground.

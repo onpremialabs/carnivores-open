@@ -1,0 +1,6 @@
+Weapon : Capture Net
+
+Catches a dinosaur alive. The animal
+struggles in place and can not attack or
+flee until the ship comes to take it away.
+Alive is worth more than dead.
