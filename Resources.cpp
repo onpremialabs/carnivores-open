@@ -1934,6 +1934,7 @@ void ReadCharacters(FILE *stream)
 				if (!strcmp(key, "radius"   )) d->Radius    = (float)atof(value);
 				if (!strcmp(key, "health"   )) d->Health0   = atoi(value);
 				if (!strcmp(key, "basescore")) d->BaseScore = atoi(value);
+				if (!strcmp(key, "fixedscore")) d->FixedScore = atoi(value);
 				if (!strcmp(key, "ai"       )) d->AI        = atoi(value);
 				if (!strcmp(key, "like"     )) d->Like      = atoi(value);
 				if (!strcmp(key, "wild"     )) d->Wild      = atoi(value);

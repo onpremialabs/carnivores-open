@@ -293,6 +293,9 @@ typedef struct _TCharacter  {
   //=== Yeti / Indominus abilities (IceAge.cpp, Combat.cpp) ===//
   int JumpTime, RoarTime, RoarCool, ControlTime, HideTime;
   float HideX, HideZ;
+  int HeldBy;                             // index of the dinosaur holding it in its jaws, -1 = none
+  int LeapTime, LeapDur, LeapCool, FleeTime;   // Indominus: leap in progress / its length / cooldown (ms), fleeing after a near-death (ms left)
+  float LeapVX, LeapVZ, LeapPeak;         // ...horizontal speed (units/ms) and height of the arc
 } TCharacter;
 
 
@@ -382,6 +385,7 @@ typedef struct _TDinoInfo {
 	TPicture CallIcon;
 	int   Like;   // _res.txt "like": behave as this AI (new species reuse an existing AI)
 	int   Wild;   // _res.txt "wild": how many roam every hunt, outside the hunt menu
+	int   FixedScore;   // _res.txt "fixedscore": points for a kill, no multipliers (0 = use basescore)
 } TDinoInfo;
 
 
@@ -524,6 +528,7 @@ void WaitRetrace();
 //============= Characters =======================
 void Characters_AddSecondaryOne(int ctype);
 void AddDeadBody(TCharacter *cptr, int);
+void Characters_BloodOnDeath(TCharacter *cptr);
 void PlaceCharacters();
 BOOL PlaceCharacter(int ctype, BOOL near_player);
 void PlaceTrophy();
@@ -572,6 +577,8 @@ void  Suit_Reset();
 void  Suit_Toggle(int mode);
 void  Suit_Update();
 BOOL  Suit_AbsorbHit();
+BOOL  Hunter_TakeBite(TCharacter *cptr);   // TRUE = the hunter survives this bite
+float Hunter_RegenRate();                  // health per ms
 void  Suit_OnShoot();
 BOOL  Suit_Cloaked();
 float Suit_SpeedMul();
@@ -603,12 +610,21 @@ typedef struct _TIAProf {
   BOOL  Roar;         // its roar sends every raptor in the area after its target
   int   RoarPhase;
   float Sense;        // cells: how far it senses the hunter (0 = 32)
+  float LeapMax;      // units (64 = 1 m): it leaps at its prey from up to this far (0 = no leap attack)
+  BOOL  NearDeath;    // about to die, it flees (at FleeMul times its speed) instead of dying, and has to hunt to recover
+  BOOL  Heals;        // it recovers life by eating what it kills
+  BOOL  CallKin;      // when it hunts, every other one of its species on the map joins in
+  float FleeMul;
 } TIAProf;
 
 const TIAProf* IA_GetProfile(int ai);
 BOOL IA_Animate(TCharacter *cptr);   // TRUE if the Ice Age AI handled it
 BOOL IA_RoarStep(TCharacter *cptr);  // plays the roar (and frees the roarer's raptors at its start); TRUE while roaring
 void IA_StartRoar(TCharacter *cptr, int target);  // target = character index, or -1 for the hunter
+BOOL IA_LeapStart(TCharacter *cptr, float tx, float tz);   // starts a leap that lands at (tx, tz); FALSE if it is out of range
+BOOL IA_LeapStep(TCharacter *cptr);                        // moves a leaping character; TRUE while it is in the air
+BOOL Combat_NearDeath(int dino, float power, BOOL mort);   // the Yeti / Indominus escape instead of dying (the Indominus also calls raptors)
+void Combat_CallKin(TCharacter *cptr, int target);          // every other one of its species goes after `target` (a character) or the hunter (-1)
 BOOL IA_IsRaptor(TCharacter *c);
 BOOL IA_IsFlyer(TCharacter *c);
 BOOL IA_FindCover(TCharacter *cptr, float tx, float ty, float tz, float *cx, float *cz);

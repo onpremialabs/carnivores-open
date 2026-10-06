@@ -147,6 +147,7 @@ void Net_Captured(int cindex)
   TrophyRoom.Last.success++;
   if (TrophyRoom.Last.success > 1) score *= (1.f + TrophyRoom.Last.success / 10.f);
   if (!(TargetDino & (1<<cptr->AI))) score /= 2.f;
+  if (DinoInfo[cptr->CType].FixedScore > 0) score = (float)DinoInfo[cptr->CType].FixedScore;
   score *= 1.5f;                                   // alive is worth more
   TrophyRoom.Score += (int)score;
 

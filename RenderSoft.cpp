@@ -2426,17 +2426,16 @@ void ShowVideo()
 
 void RenderHealthBar()
 {
-  if (MyHealth >= 100000) return;
   if (MyHealth == 000000) return;
 
   int L = WinW / 4;
   int x0 = WinW - (WinW / 20) - L;
   int y0 = WinH / 40;
-  int G = min( (MyHealth * 30 / 100000), 20);
-  int R = min( ( (100000 - MyHealth) * 30 / 100000), 20);
+  int G = min( (MyHealth * 30 / MAX_HEALTH), 20);
+  int R = min( ( (MAX_HEALTH - MyHealth) * 30 / MAX_HEALTH), 20);
   int HCOLOR = (G<<5) + (R<<10);
     
-  int L0 = (L * MyHealth) / 100000;
+  int L0 = (L * MyHealth) / MAX_HEALTH;
   int H = WinH / 200;
 
   FillMemory((WORD*)lpVideoBuf + ((y0-1)<<10) + x0-1, L*2+4, 0);

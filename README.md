@@ -159,6 +159,14 @@ Un modo a la vez; pulsar la misma tecla lo apaga. Todos gastan energía (0 a 100
 | F3 | Fuerza | Salto ×1,9 y daño de los disparos ×1,6 | 7/s |
 | F4 | Invisibilidad | Los dinosaurios no te detectan; disparar la rompe | 11/s |
 
+### Vida del cazador
+
+La barra de vida (arriba a la derecha) se ve siempre. Una mordida ya no mata de golpe: quita entre el 25 % y el 65 % de la vida según la masa del dinosaurio (el Yeti y el T-Rex muerden más fuerte), da 2 s de margen, empuja al cazador hacia atrás y salpica sangre. La herida empieza a curarse a los 4 s y se recupera despacio (unos 100 s para llenar la barra). Si la mordida deja la vida a cero, el cazador muere. La armadura del traje (F1) absorbe la mordida entera antes de que quite vida. La barra también marca el aire bajo el agua, como siempre.
+
+### Sangre y puntuación
+
+Al morir, un dinosaurio suelta un chorro de sangre y sangra en el suelo durante unos 25 s. El cazador también sangra al morir. En `_RES.TXT`, `fixedscore = <n>` da `n` puntos fijos por matar o capturar esa especie, sin multiplicadores: el Yeti da 10000.
+
 ### Nave de recogida
 
 La nave recoge **a todos los dinosaurios muertos**, sea cual sea la causa (disparo, pelea entre dinosaurios, explosión, cuchillo o tranquilizante), y a los capturados con red. Se llama una sola vez por cuerpo, y una red de seguridad en `AnimateShip()` encola cualquier muerto que no se haya avisado.

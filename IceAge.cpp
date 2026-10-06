@@ -91,7 +91,7 @@ const TIAProf* IA_GetProfile(int ai)
     SetProf(prof[20], 20, IA_HUNT,      1, 0, 6, 6,-1,  5,  7,  6,  4,   0,-170,  0.43f, 1.20f, 1.3f, 1.0f,  48,  24, 0.5f, 0.4f, FALSE, 12, 2,  900, TRUE,  1.0f, 2);
     SetProf(prof[21], 21, IA_HUNT,      1, 0, 6, 6,-1,  5,  7,  6,  4,   0,-170,  0.43f, 1.20f, 1.2f, 1.0f,  64,  32, 0.5f, 0.4f, FALSE, 10, 2, 1000, FALSE, 1.0f, 0);
     SetProf(prof[22], 22, IA_HUNT,      1, 0, 6, 6,-1,  5,  7,  6,  4,   0,-170,  0.43f, 1.20f, 1.4f, 1.0f,  48,  24, 0.5f, 0.4f, FALSE,  6, 1,  800, TRUE,  1.0f, 0);
-    SetProf(prof[23], 23, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-250,  0.76f, 2.49f, 0.9f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 30, 4, 1400, FALSE, 1.0f, 0);
+    SetProf(prof[23], 23, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-250,  0.76f, 2.49f, 0.9f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 60, 4, 1400, FALSE, 1.0f, 0);
     SetProf(prof[24], 24, IA_DEFEND,    1, 0, 3, 4,-1,  2,  5, -1, -1,  -1,   0,  0.36f, 0.96f, 0.8f, 1.0f, 128,  64, 0.6f, 0.4f, FALSE, 14, 2, 1800, FALSE, 1.0f, 0);
     SetProf(prof[25], 25, IA_DEFEND,    1, 0, 2, 3, 4,  5,  6, -1, -1,  -1,   0,  0.30f, 1.20f, 1.0f, 1.0f, 128,  64, 0.6f, 0.3f, FALSE, 16, 3, 1500, FALSE, 1.0f, 0);
     SetProf(prof[26], 26, IA_FLEE,      0, 1, 2, 3,-1,  4,  5, -1, -1,  -1,   0,  0.40f, 1.60f, 1.0f, 1.0f, 128,  64, 0.6f, 0.4f, FALSE,  6, 0,    0, FALSE, 1.0f, 0);
@@ -100,13 +100,20 @@ const TIAProf* IA_GetProfile(int ai)
     SetProf(prof[29], 29, IA_FLEE,      1, 0, 3, 4,-1,  2,  5, -1, -1,  -1,   0,  0.30f, 0.60f, 1.0f, 1.0f,  64,  32, 0.7f, 0.4f, FALSE,  3, 0,    0, FALSE, 1.0f, 0);
 
     SetProf(prof[19], 19, IA_HUNT,      0, 1, 2, 3, 4,  5,  6,  7, -1,  12, 366,  0.60f, 2.50f, 1.5f, 1.5f, 128,  64, 0.5f, 0.4f, TRUE,  32, 4,  900, FALSE, 2.0f, 1);
-    prof[19].JumpH = 1100.f;     // the Yeti jumps 10 m to catch flyers
+    prof[19].JumpH = 1100.f;     // the Yeti jumps 17 m to catch flyers
+    // it calls every other Yeti on the map when it hunts, and when it is about to die it bolts at top speed and
+    // has to hunt other animals to get its health back
+    prof[19].CallKin = TRUE; prof[19].NearDeath = TRUE; prof[19].Heals = TRUE; prof[19].FleeMul = 2.2f;
 
-    // The Indominus Rex (T-Rex animations): bigger than a T-Rex, much smarter than the Yeti. It ambushes (freezes or
-    // takes cover when it is being looked at), roars to send every raptor after its target, hunts everything on land
-    // from the other end of the map and mauls the hunter (HUNTER1 "dead2"). It also jumps 10 m for flyers.
-    SetProf(prof[30], 30, IA_HUNT,      1, 0, 4, 6,-1,  8,  8,  9, -1,   1,-200,  0.80f, 2.70f, 1.0f, 1.0f, 348, 324, 0.5f, 0.4f, TRUE,  60, 6, 1000, FALSE, 6.0f, 0);
-    prof[30].JumpH = 1300.f; prof[30].Ambush = TRUE; prof[30].Roar = TRUE; prof[30].RoarPhase = 2; prof[30].Sense = 60.f;
+    // The Indominus Rex (T-Rex animations): bigger than a T-Rex, more agile (it turns twice as fast) and much smarter than
+    // the Yeti. It ambushes (freezes or takes cover when it is being looked at), roars to send every raptor after its
+    // target, hunts everything on land from the other end of the map and mauls the hunter (HUNTER1 "dead2"). It leaps
+    // up to 30 m at its prey (flyers included) and, when it is about to die, flees and calls a pack of raptors
+    // (Combat.cpp); it heals by eating dinosaurs.
+    SetProf(prof[30], 30, IA_HUNT,      1, 0, 4, 6,-1,  8,  8,  9, -1,   1,-200,  0.80f, 2.70f, 1.8f, 1.0f, 348, 324, 0.5f, 0.4f, TRUE,  60, 6, 1000, FALSE, 6.0f, 0);
+    prof[30].JumpH = 1920.f; prof[30].LeapMax = 1920.f;     // 30 m
+    prof[30].NearDeath = TRUE; prof[30].Heals = TRUE; prof[30].FleeMul = 1.1f;
+    prof[30].Ambush = TRUE; prof[30].Roar = TRUE; prof[30].RoarPhase = 2; prof[30].Sense = 60.f;
   }
   if (ai < 0 || ai >= 32 || prof[ai].AI == -1) return NULL;
   return &prof[ai];
@@ -192,14 +199,23 @@ static void Stand(TCharacter *cptr, const TIAProf *P)
 // The hunter's senses: a Yeti smells him from far away and keeps on his trail
 static void SmartSenses(TCharacter *cptr)
 {
-  if (ObservMode || Suit_Cloaked()) return;   // an observer is not prey, a cloaked hunter is not seen
+  if (ObservMode) return;                     // an observer is not prey
+  const TIAProf *P = IA_GetProfile(cptr->AI);
   float dx = PlayerX - cptr->pos.x;
   float dz = PlayerZ - cptr->pos.z;
   float d  = (float)sqrt(dx*dx + dz*dz);
-  const TIAProf *P = IA_GetProfile(cptr->AI);
   float sense = (CamoMode ? 0.6f : 1.f) * (P && P->Sense > 0.f ? P->Sense : 32.f) * 256.f;
+  if (Suit_Cloaked()) {
+    if (!P || !P->Roar) return;               // a cloaked hunter is not seen... except by the Indominus, from 1 km
+    sense = 1000.f * 64.f;
+  }
+  // wounded and recovering, it does not go after the hunter unless he is right there
+  if (P && P->Heals && cptr->Health * 2 < cptr->MaxHealth && !cptr->ControlTime) sense = min(sense, 10.f * 256.f);
   if (d < sense) {
-    if (cptr->State == 0) cptr->State = 2;
+    if (cptr->State == 0) {
+      cptr->State = 2;
+      if (P && P->CallKin) Combat_CallKin(cptr, -1);
+    }
     cptr->AfraidTime = 30 * 1000;
   }
 }
@@ -325,6 +341,14 @@ TBEGIN:
      if (cptr->State && P->Roar && !cptr->RoarCool && pdist < P->Sense * 256.f) {
        IA_StartRoar(cptr, -1);
        return;
+     }
+
+     if (cptr->State && P->LeapMax > 0.f && !cptr->LeapCool && cptr->Phase != P->Hero && !(cptr->StateF & csONWATER) &&
+         pdist > 700.f && pdist < P->LeapMax &&
+         AngleDifference(cptr->alpha, FindVectorAlpha(playerdx, playerdz)) < 0.3f &&
+         !TraceLook(cptr->pos.x, cptr->pos.y + 300.f * cptr->scale, cptr->pos.z, PlayerX, PlayerY + HeadY, PlayerZ)) {
+       // leaps at the hunter, aiming where he is going to be
+       if (IA_LeapStart(cptr, PlayerX + PlayerVX * 900.f, PlayerZ + PlayerVZ * 900.f)) return;
      }
 
      if (cptr->State && P->Ambush && pdist > 16.f * 256.f && pdist < 55.f * 256.f) {
@@ -498,7 +522,7 @@ static void IA_Animate_Dead(TCharacter *cptr, const TIAProf *P)
 
     cptr->FTime += TimeDt;
     if (cptr->FTime >= cptr->pinfo->Animation[cptr->Phase].AniTime)
-		if (Tranq) {
+		if (Tranq && P->Slp != P->Die) {     // (when it sleeps with its death animation, that one plays only once)
 			cptr->FTime = 0;
 			cptr->Phase = P->Slp;
 			ActivateCharacterFx(cptr);
@@ -596,6 +620,66 @@ BOOL IA_RoarStep(TCharacter *cptr)
   ThinkY_Beta_Gamma(cptr, P->BLook, P->GLook, P->BLim, P->GLim);
   DeltaFunc(cptr->gamma, cptr->tggamma, TimeDt / 1624.f);
   DeltaFunc(cptr->bend, 0, TimeDt / 800.f);
+  return TRUE;
+}
+
+
+// A leap: in a parabola, at the speed it would run at, ending with its jaws on (tx, tz). The cooldown keeps it from
+// leaping again at once.
+BOOL IA_LeapStart(TCharacter *cptr, float tx, float tz)
+{
+  const TIAProf *P = IA_GetProfile(cptr->AI);
+  if (!P || P->LeapMax <= 0.f || cptr->LeapTime > 0 || cptr->LeapCool > 0 || (cptr->StateF & csONWATER)) return FALSE;
+  float dx = tx - cptr->pos.x, dz = tz - cptr->pos.z;
+  float d = (float)sqrt(dx*dx + dz*dz);
+  if (d < 700.f || d > P->LeapMax + 300.f) return FALSE;
+
+  float land = d - 120.f * cptr->scale;
+  float dur = max(700.f, land / (P->RunSpeed * cptr->scale * 1.6f));
+  cptr->LeapDur  = (int)dur;
+  cptr->LeapVX   = dx / d * land / dur;
+  cptr->LeapVZ   = dz / d * land / dur;
+  cptr->LeapPeak = min(P->JumpH, 250.f + d * 0.3f);
+  cptr->LeapTime = 1;
+  cptr->LeapCool = 5000 + rRand(3000);
+
+  cptr->alpha = cptr->tgalpha = FindVectorAlpha(dx, dz);
+  cptr->lookx = (float)cos(cptr->alpha);
+  cptr->lookz = (float)sin(cptr->alpha);
+  if (cptr->Phase != P->Run) {
+    if (cptr->PPMorphTime > 128) {
+      cptr->PrevPhase = cptr->Phase;
+      cptr->PrevPFTime = cptr->FTime;
+      cptr->PPMorphTime = 0;
+    }
+    cptr->Phase = P->Run;
+    cptr->FTime = 0;
+  }
+  ActivateCharacterFx(cptr);
+  return TRUE;
+}
+
+
+// TRUE while the character is in the air (the caller does nothing else that frame)
+BOOL IA_LeapStep(TCharacter *cptr)
+{
+  if (cptr->LeapTime <= 0) return FALSE;
+  cptr->LeapTime += TimeDt;
+  if (cptr->LeapTime >= cptr->LeapDur) {
+    cptr->LeapTime = 0;
+    cptr->vspeed = 0.f;
+    cptr->pos.y = GetLandH(cptr->pos.x, cptr->pos.z);
+    return FALSE;
+  }
+
+  ProcessPrevPhase(cptr);
+  cptr->FTime += TimeDt;
+  int at = cptr->pinfo->Animation[cptr->Phase].AniTime;
+  if (at) cptr->FTime %= at;
+
+  MoveCharacter(cptr, cptr->LeapVX * TimeDt, cptr->LeapVZ * TimeDt, FALSE, TRUE);
+  float k = (float)cptr->LeapTime / (float)cptr->LeapDur;
+  cptr->pos.y = GetLandH(cptr->pos.x, cptr->pos.z) + cptr->LeapPeak * 4.f * k * (1.f - k);
   return TRUE;
 }
 

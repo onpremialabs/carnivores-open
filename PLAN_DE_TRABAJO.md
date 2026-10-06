@@ -641,3 +641,22 @@ El menu propio (`CarnivoresMenu.exe`) se descarto: la peticion era el menu **ori
 - **Salto (Yeti e Indominus):** `JumpH` 1100 / 1300 unidades (~10 m); persiguen a Archaeopteryx y Dimorphodon y saltan en parabola de 1 s para cazarlos. Como los voladores volaban a 28-44 m (1800-2800 unidades) y no se podia llegar, en modo Ice Age ahora vuelan entre 1100 y 2100 (`AnimateDimor`). Comprobado en el log: `Yeti killed a Archaeopteryx`.
 - **Observador:** `SmartSenses` ya no hace que Yeti/Indominus detecten a un observador (`-observ`).
 - **Verificado en partida (log):** cazar presas y rematarlas, rugir, `Utahraptor obeys the roar`, matar al cazador, saltos del Yeti. **No verificado visualmente:** la emboscada (esconderse/quedarse quieto) y la animacion de despedazar al cazador; ni el desbloqueo en el menu con 20000 puntos.
+
+### 13.19 Indominus Rex: aspecto, salto de 20 m, huida con manada y 10000 de bonus
+- **Aspecto:** `tools/make_indominus.py` genera `HUNTDAT\INDOMINU.CAR` a partir de `TIREX.CAR` (mismo cuerpo y animaciones, las del modelo generado se veian mal) con la textura en blanco (la boca sigue roja). Misma altura que el T-Rex; la escala del `_RES.TXT` (1500 +/- 300) lo hace mas grande.
+- **Mas agil:** giro 1.8 (antes 1.0).
+- **Bonus:** `fixedscore = 10000` en `_RES.TXT` (sin multiplicadores); ficha del menu actualizada (`DINO21.TXU/.TXM`, `make_menu_extras.py`).
+- **Salto de hasta 20 m** (`IA_LeapStart/IA_LeapStep`, `LeapMax` 2200 = 20 m): salta en parabola sobre su presa (cazador o dinosaurio) desde 6-20 m, apuntando a donde ira, y muerde al caer. `JumpH` de los voladores tambien 2200.
+- **Come para curarse:** `IndoHeal`: +20 % de vida por presa muerta y +15 % al acabar de comerla; ya no descansa herido, caza para curarse.
+- **Casi muerto:** `Combat_IndoSurvives` (llamada desde `DamageCharacter`): si un disparo o explosion lo dejaria por debajo del 15 % de vida, queda con el 12 %, ruge, **huye del cazador 25-33 s** (`FleeStep`) y **aparecen 5-7 Velociraptors** alrededor del cazador que lo atacan (`SummonRaptors`). Si lo hieren mientras huye, muere; si vuelve a estar a punto de morir sin huir, huye otra vez.
+- **Cinematica repetida:** la animacion de muerte del Indominus se repetia sin fin con el tranquilizante (su animacion de dormir es la misma que la de morir); `IA_Animate_Dead` ya la reproduce una sola vez.
+- **No verificado en partida:** compila (Soft y D3D), pero el salto, la huida y la aparicion de raptores no se han probado jugando.
+
+### 13.20 Sangre, Yeti en manada, herbivoros que se reunen, x3 dinosaurios, sigilo
+- **Sangre:** mas particulas al disparar (10 + 6/potencia), al morir (3 chorros y 35 s de rastro), en cada mordisco entre dinosaurios y al morder al cazador.
+- **Indominus:** cuerpo del T-Rex mas esbelto y alto (x0.84 ancho, x1.14 alto, x1.07 largo) y piel blanca con bandas oscuras (`make_indominus.py`). Salto de **30 m** (`LeapMax`/`JumpH` 1920; la unidad de distancia del juego es 64 = 1 m, como el medidor del HUD; el 13.19 uso 110 por error). El rugido llama a **todos** los Utahraptor/Velociraptor del mapa: cada uno ataca al dinosaurio mas cercano (< 40 celdas), si no a la presa del Indominus, si no al cazador.
+- **Yeti:** `CallKin`: al detectar al cazador o cazar una presa, **todos los Yeti del mapa** acuden (`Combat_CallKin`). Casi muerto (`NearDeath`) huye a 2.2x su velocidad 15-23 s, llama a los demas, y herido (< 50 % de vida) no persigue al cazador salvo a menos de 10 celdas: caza otros animales y recupera vida al matar y comer (`Heals`).
+- **Herbivoros:** el aviso (`RaiseAlarm`) llega a todos los defensores del mapa, que acuden a plantar cara al depredador y no se rinden por la distancia mientras dura la llamada (`ControlTime`); las presas avisan hasta 48 celdas.
+- **x3 dinosaurios:** el bucle principal de `PlaceCharacters` coloca el triple.
+- **Sigilo:** el modo invisible del traje (F4) ya existia (los dinosaurios no notan al cazador; disparar lo rompe). Ahora solo el Indominus lo detecta, a 1 km (64000 unidades); el Yeti y el resto no.
+- Compila (Soft y D3D); sin probar en partida.

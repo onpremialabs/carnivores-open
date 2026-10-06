@@ -5060,18 +5060,17 @@ void RenderFSRect(DWORD Color)
 void RenderHealthBar()
 {
 
-  if (MyHealth >= 100000) return;
   if (MyHealth == 000000) return;
 
   
   int L = WinW / 4;
   int x0 = WinW - (WinW / 20) - L;
   int y0 = WinH / 40;
-  int G = min( (MyHealth * 240 / 100000), 160);
-  int R = min( ( (100000 - MyHealth) * 240 / 100000), 160);
+  int G = min( (MyHealth * 240 / MAX_HEALTH), 160);
+  int R = min( ( (MAX_HEALTH - MyHealth) * 240 / MAX_HEALTH), 160);
   
     
-  int L0 = (L * MyHealth) / 100000;
+  int L0 = (L * MyHealth) / MAX_HEALTH;
   int H = WinH / 200;
 
   d3dStartBuffer();

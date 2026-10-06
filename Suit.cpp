@@ -32,6 +32,14 @@ static int  RegenWait = 0;
 static int  ArmorGrace = 0;
 static BOOL Exhausted = FALSE;
 
+// Hunter health: a bite hurts instead of killing, and the wound heals slowly
+#define BITE_GRACE   2000    // ms without being bitten again
+#define REGEN_WAIT   4000    // ms before the wound starts to heal
+#define REGEN_NORMAL 4.f     // health/ms (what the game always had: breath after diving)
+#define REGEN_WOUND  1.2f    // health/ms while recovering from bites
+static int  BiteGrace = 0, RegenDelay = 0;
+static BOOL Wounded = FALSE;
+
 
 static void SetMode(int mode)
 {
@@ -61,6 +69,8 @@ void Suit_Reset()
   RegenWait = 0;
   ArmorGrace = 0;
   Exhausted = FALSE;
+  BiteGrace = RegenDelay = 0;
+  Wounded = FALSE;
 }
 
 
@@ -75,6 +85,8 @@ void Suit_Toggle(int mode)
 
 void Suit_Update()
 {
+  if (BiteGrace  > 0) BiteGrace  -= TimeDt;
+  if (RegenDelay > 0) RegenDelay -= TimeDt;
   if (!MyHealth || TrophyMode) { SuitMode = SUIT_NONE; return; }
 
   if (ArmorGrace > 0) ArmorGrace -= TimeDt;
@@ -132,4 +144,39 @@ BOOL Suit_HudBar(TLifeBar *bar)
   bar->y = 36;
   bar->frac = SuitEnergy / SUIT_MAX;
   return TRUE;
+}
+
+
+// A dinosaur has the hunter in its jaws. TRUE = the hunter lives: the armor took it, the bite only hurt
+// (blood, knock back, a wound that heals slowly) or it was still too soon after the last one.
+BOOL Hunter_TakeBite(TCharacter *cptr)
+{
+  if (Suit_AbsorbHit()) return TRUE;
+  if (BiteGrace > 0) return TRUE;
+
+  float frac = 0.25f + 0.1f * DinoInfo[cptr->CType].Mass;     // the bigger the animal, the worse the bite
+  if (frac > 0.65f) frac = 0.65f;
+  int dmg = (int)(MAX_HEALTH * frac);
+  if (MyHealth <= dmg) return FALSE;                          // this one kills
+
+  MyHealth -= dmg;
+  BiteGrace = BITE_GRACE;
+  RegenDelay = REGEN_WAIT;
+  Wounded = TRUE;
+
+  AddElements(PlayerX, PlayerY + HeadY * 0.5f, PlayerZ, 1, 45);   // partBlood
+  AddMessage("You are bitten!");
+
+  float dx = PlayerX - cptr->pos.x, dz = PlayerZ - cptr->pos.z;
+  float l = (float)sqrt(dx*dx + dz*dz);
+  if (l > 1.f) { PlayerX += dx / l * 220.f; PlayerZ += dz / l * 220.f; }
+  return TRUE;
+}
+
+
+float Hunter_RegenRate()
+{
+  if (!Wounded) return REGEN_NORMAL;
+  if (MyHealth >= MAX_HEALTH) { Wounded = FALSE; return REGEN_NORMAL; }
+  return RegenDelay > 0 ? 0.f : REGEN_WOUND;
 }

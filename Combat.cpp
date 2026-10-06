@@ -70,8 +70,15 @@ typedef struct _TCombatInfo {
   float HuntK;        // multiplies the distance at which a predator spots prey
   BOOL  Jumper, Ambush, Roar;   // Yeti / Indominus abilities (IceAge.cpp)
   float JumpH;
+  float LeapMax;      // leaps at its prey from up to this far (Indominus), 0 = no leap attack
+  BOOL  Heals, NearDeath, CallKin;   // see TIAProf
+  BOOL  Grab;         // holds its prey in its jaws while it bites, so it cannot get away (T-Rex)
+  float FleeMul;
   int   IdlePhase;
 } TCombatInfo;
+
+static BOOL FleeStep(TCharacter *cptr, TCombatInfo &ci);
+static BOOL HeldStep(TCharacter *cptr);
 
 
 static void SetCI(TCombatInfo &ci, int role, int hp, int dmg, int rate, float run, float walk,
@@ -87,6 +94,9 @@ static void SetCI(TCombatInfo &ci, int role, int hp, int dmg, int rate, float ru
   ci.HuntK = 1.f;
   ci.Jumper = ci.Ambush = ci.Roar = FALSE;
   ci.JumpH = 0.f;
+  ci.LeapMax = 0.f;
+  ci.Heals = ci.NearDeath = ci.CallKin = ci.Grab = FALSE;
+  ci.FleeMul = 1.1f;
   ci.IdlePhase = walkph;
 }
 
@@ -109,7 +119,7 @@ static TCombatInfo GetCombatInfoAI(int ai)
   case AI_UTAH : SetCI(ci, ROLE_PREDATOR, 12, 2,  900, 1.2f,  0.428f,  0, 1,  4,  6, TRUE,   48,  24, 0.5f, 0.4f); break;
   case AI_SPINO: SetCI(ci, ROLE_PREDATOR, 22, 3, 1200, 1.6f,  0.70f,   0, 1,  5,  7, FALSE,  98,  84, 0.4f, 0.3f); break;
   case AI_CERAT: SetCI(ci, ROLE_PREDATOR, 16, 3, 1100, 2.2f,  0.75f,   1, 0, -1,  7, FALSE, 348, 324, 0.5f, 0.4f); break;
-  case AI_TREX : SetCI(ci, ROLE_PREDATOR, 30, 4, 1400, 2.49f, 0.76f,   0, 1, -1,  9, FALSE, 348, 324, 0.5f, 0.4f); break;
+  case AI_TREX : SetCI(ci, ROLE_PREDATOR, 60, 4, 1400, 2.49f, 0.76f,   0, 1, -1,  9, FALSE, 348, 324, 0.5f, 0.4f); ci.Grab = TRUE; break;
   // flyers, the brachiosaurus and the hunter stay out of fights
   default      : SetCI(ci, ROLE_NONE,      0, 0,    0, 0.f,   0.f,     0, 0, -1, -1, FALSE,   0,   0, 0.f,  0.f ); break;
   }
@@ -135,6 +145,10 @@ static TCombatInfo GetCombatInfoIceAge(int ai)
   ci.HuntK = P->HuntK;
   ci.Jumper = P->JumpH > 0.f;  ci.JumpH = P->JumpH;
   ci.Ambush = P->Ambush;  ci.Roar = P->Roar;
+  ci.Grab = (ai == 23);                   // the T-Rex
+  ci.LeapMax = P->LeapMax;
+  ci.Heals = P->Heals;  ci.NearDeath = P->NearDeath;  ci.CallKin = P->CallKin;
+  if (P->FleeMul > 0.f) ci.FleeMul = P->FleeMul;
   ci.IdlePhase = P->Idle1;
   if (P->Roar) ci.EatPhase = P->Hero;     // the Indominus tears its kills apart
   return ci;
@@ -208,6 +222,8 @@ void Combat_ResetCharacter(TCharacter *cptr)
   if (GetCombatInfo(cptr).HuntK > 1.f) cptr->HuntDelay = (2 + rRand(4)) * 1000;  // the Yeti does not wait
   cptr->FeedTime     = 0;
   cptr->RegenTime    = REGEN_TIME;
+  cptr->LeapTime = cptr->LeapDur = cptr->LeapCool = cptr->FleeTime = 0;
+  cptr->HeldBy = -1;
 }
 
 
@@ -217,6 +233,9 @@ void Combat_OnCharacterRemoved(int index)
     int &t = Characters[c].CombatTarget;
     if (t == index) t = ChCount;  // out of range, the fight is ended on the next update
     else if (t > index) t--;
+    int &h = Characters[c].HeldBy;
+    if (h == index) h = -1;
+    else if (h > index) h--;
   }
 }
 
@@ -225,6 +244,8 @@ static void EndCombat(TCharacter *cptr, BOOL resume_ai)
 {
   TCombatInfo ci = GetCombatInfo(cptr);
 
+  int prey = cptr->CombatTarget;
+  if (prey >= 0 && prey < ChCount && Characters[prey].HeldBy == (int)(cptr - Characters)) Characters[prey].HeldBy = -1;   // lets go
   cptr->CombatTarget = -1;
   cptr->CombatTime   = 0;
   cptr->FeedTime     = 0;
@@ -364,9 +385,12 @@ static void RaiseAlarm(int index, int predator)
     if (c == index || !CanFight(c)) continue;
     TCharacter *mate = &Characters[c];
     if (mate->CType != cptr->CType || mate->CombatTarget != -1) continue;
-    if (CharacterDistance(cptr, mate) > HERD_RANGE) continue;
+    // defenders answer from anywhere on the map and gather to face the predator; the others, from a good way off
+    float range = (GetCombatInfo(mate).Role == ROLE_DEFENDER) ? 1e9f : HERD_RANGE * 3.f;
+    if (CharacterDistance(cptr, mate) > range) continue;
     Engage(c, predator);
     mate->HuntDelay = 1000;
+    mate->ControlTime = 30 * 1000;      // called: it does not give up for being far from the predator
   }
 }
 
@@ -386,11 +410,24 @@ static void CallPack(int index, int target)
 }
 
 
+// The Yeti and the Indominus feed on what they kill: it gets back part of its life, and its fighting strength
+static void IndoHeal(TCharacter *indo, float frac)
+{
+  if (indo->Health <= 0 || indo->MaxHealth <= 0) return;
+  indo->Health = min(indo->MaxHealth, indo->Health + max(1, (int)(indo->MaxHealth * frac)));
+  indo->CombatHP = min(GetCombatInfo(indo).HP, indo->CombatHP + max(1, (int)(GetCombatInfo(indo).HP * frac)));
+}
+
+
 static void KillCharacter(TCharacter *killer, TCharacter *victim)
 {
   char t[128];
   victim->Health = 0;
+  Characters_BloodOnDeath(victim);
   victim->CombatTarget = -1;
+  victim->HeldBy = -1;
+  if (GetCombatInfo(killer).Heals) IndoHeal(killer, 0.2f);
+  AddElements(victim->pos.x, victim->pos.y + 120.f * victim->scale, victim->pos.z, 1, 40);
 
   wsprintf(t, "%s killed a %s", DinoInfo[killer->CType].Name, DinoInfo[victim->CType].Name);
   PrintLog("Combat: "); PrintLog(t); PrintLog("\n");
@@ -509,6 +546,17 @@ BOOL Combat_Animate(int index)
   cptr->HuntDelay   = max(0, cptr->HuntDelay   - TimeDt);
   cptr->RoarCool    = max(0, cptr->RoarCool    - TimeDt);
   cptr->ControlTime = max(0, cptr->ControlTime - TimeDt);
+  cptr->LeapCool    = max(0, cptr->LeapCool    - TimeDt);
+
+  if (cptr->HeldBy >= 0 && HeldStep(cptr)) return TRUE;
+
+  // Indominus: a started roar, leap or flight goes on whatever the hunter does
+  if (cptr->RoarTime > 0 && IA_RoarStep(cptr)) return TRUE;
+  if (cptr->LeapTime > 0) {
+    if (IA_LeapStep(cptr)) return TRUE;
+    cptr->AttackDelay = 0;                // it has landed: it bites at once
+  }
+  if (cptr->FleeTime > 0 && FleeStep(cptr, ci)) return TRUE;
 
   // The hunter always comes first
   if (cptr->State != 0) {
@@ -528,7 +576,7 @@ BOOL Combat_Animate(int index)
     cptr->HuntDelay = (ci.Role == ROLE_PREDATOR ? 3000 : 1000) + rRand(1000);
 
     // Wounded predators rest before hunting again
-    if (ci.Role == ROLE_PREDATOR && cptr->CombatHP * 2 < ci.HP) return FALSE;
+    if (ci.Role == ROLE_PREDATOR && !ci.Heals && cptr->CombatHP * 2 < ci.HP) return FALSE;
     if (IsOnWater(cptr)) return FALSE;
 
     int target = FindOpponent(index, ci);
@@ -540,6 +588,7 @@ BOOL Combat_Animate(int index)
     else if (ci.Role == ROLE_PREDATOR) {
       LogEvent(cptr, "stalks a", tptr);
       if (ci.Pack) CallPack(index, target);
+      if (ci.CallKin) Combat_CallKin(cptr, target);
     } else {
       LogEvent(cptr, ci.Role == ROLE_DEFENDER ? "charges a" : "flees from a", tptr);
       RaiseAlarm(index, target);
@@ -559,6 +608,7 @@ BOOL Combat_Animate(int index)
   cptr->CombatTime+=TimeDt;
 
   if (!opp->Health) {
+    opp->HeldBy = -1;
     // Predators eat what they caught (or found), everyone else goes back to its business
     if (ci.Role != ROLE_PREDATOR || ci.EatPhase == -1 || !IsCarcass(t) ||
         dist > CARCASS_RANGE || cptr->CombatTime > MAX_CHASE_TIME) {
@@ -568,12 +618,13 @@ BOOL Combat_Animate(int index)
     if (!cptr->FeedTime && dist < reach * 1.5f) cptr->FeedTime = (15 + rRand(15)) * 1000;
   } else {
     BOOL flyer_opp = IA_IsFlyer(opp);
-    BOOL give_up = dist > ESCAPE_RANGE * (ci.Role == ROLE_PREDATOR ? ci.HuntK : 1.f) || IsOnWater(cptr) ||
+    BOOL called = cptr->ControlTime > 0;
+    BOOL give_up = (!called && dist > ESCAPE_RANGE * (ci.Role == ROLE_PREDATOR ? ci.HuntK : 1.f)) || IsOnWater(cptr) ||
                    (!flyer_opp && IsOnWater(opp)) || (flyer_opp && cptr->CombatTime > 20000);
     if (ci.Role == ROLE_PREDATOR)
       give_up |= cptr->CombatTime > MAX_CHASE_TIME * (int)ci.HuntK || cptr->CombatHP * 4 < ci.HP;
     else
-      give_up |= opp->CombatTarget != index && dist > FLEE_RANGE * 1.5f &&
+      give_up |= !called && opp->CombatTarget != index && dist > FLEE_RANGE * 1.5f &&
                  (ci.Role == ROLE_PREY || dist > DEFEND_RANGE * 2); // nobody is after us anymore
 
     if (give_up) {
@@ -610,6 +661,7 @@ BOOL Combat_Animate(int index)
     // Standing still while eating, still settle on the terrain
     ThinkY_Beta_Gamma(cptr, ci.BLook, ci.GLook, ci.BLim, ci.GLim);
     if (cptr->FeedTime == 1) {
+      if (ci.Heals) IndoHeal(cptr, 0.15f);
       cptr->HuntDelay = (60 + rRand(60)) * 1000 / (int)ci.HuntK;  // full: no hunting for a while (the Yeti is soon hungry again)
       EndCombat(cptr, TRUE);
     }
@@ -627,12 +679,15 @@ BOOL Combat_Animate(int index)
         AngleDifference(cptr->alpha, FindVectorAlpha(opp->pos.x - cptr->pos.x, opp->pos.z - cptr->pos.z)) < 0.8f) {
       cptr->AttackDelay = ci.AttackRate;
       opp->CombatHP-=ci.Damage;
+      AddElements(opp->pos.x, opp->pos.y + 110.f * opp->scale, opp->pos.z, 1, 14 + ci.Damage * 4);   // blood
+      opp->BloodTTime += 6000;
       if (ci.AttackPhase != -1) {
         SetPhase(cptr, ci.AttackPhase, _Phase, _FTime);
         attacking = TRUE;
       }
 
       if (opp->CombatHP <= 0) KillCharacter(cptr, opp);
+      else if (ci.Grab && opp->HeldBy < 0 && opp->Health > 0) opp->HeldBy = index;   // it has it in its jaws
       else if (opp->CombatTarget != index && opp->State == 0) {
         // Hit: turn around to fight (defenders) or run (prey), and warn the herd
         Engage(t, index);
@@ -675,6 +730,17 @@ BOOL Combat_Animate(int index)
       // Predators stalk at walking pace until close or seen, then charge
       BOOL stalking = ci.Role == ROLE_PREDATOR && dist > CHARGE_RANGE * cptr->scale &&
                       opp->CombatTarget != index;
+      if (ci.LeapMax > 0.f && ci.Role == ROLE_PREDATOR && !cptr->LeapCool && !IsOnWater(cptr) &&
+          dist > 700.f && dist < ci.LeapMax &&
+          AngleDifference(cptr->alpha, FindVectorAlpha(opp->pos.x - cptr->pos.x, opp->pos.z - cptr->pos.z)) < 0.3f &&
+          !TraceLook(cptr->pos.x, cptr->pos.y + 300.f * cptr->scale, cptr->pos.z, opp->pos.x, opp->pos.y + 200.f, opp->pos.z)) {
+        // leaps at its prey, aiming where it is going to be
+        if (IA_LeapStart(cptr, opp->pos.x + opp->lookx * opp->vspeed * opp->scale * 900.f,
+                               opp->pos.z + opp->lookz * opp->vspeed * opp->scale * 900.f)) {
+          LogEvent(cptr, "leaps at a", opp);
+          return TRUE;
+        }
+      }
       if (ci.Ambush && stalking && opp->State == 0 && dist < 45.f * 256.f) {
         // Ambush: when the prey faces it and can see it, take cover or freeze; otherwise creep closer
         float dx = (cptr->pos.x - opp->pos.x) / max(dist, 1.f), dz = (cptr->pos.z - opp->pos.z) / max(dist, 1.f);
@@ -801,18 +867,33 @@ void LifeBars_Render()
 
 
 
-// The Indominus roar: every raptor in the area obeys. They go after the roarer's target (a character), or
-// after the hunter, and keep at it for a while.
+// The Indominus roar: every raptor on the map obeys. Each one goes after the dinosaurs near it if there are any,
+// else after the roarer's target (a character), else after the hunter, and keeps at it for a while.
 void Combat_CommandRaptors(TCharacter *indo, int target)
 {
   for (int c=0; c<ChCount; c++) {
     TCharacter *r = &Characters[c];
     if (!IA_IsRaptor(r) || r == indo) continue;
-    if (CharacterDistance(indo, r) > 90.f * 256.f) continue;
+    if (r->ControlTime > 0 && r->State != 0) continue;     // already sent
     r->ControlTime = 45 * 1000;
-    if (target >= 0 && target < ChCount && target != c && Characters[target].Health && !IA_IsRaptor(&Characters[target])) {
-      if (r->State == 0) { Engage(c, target); r->HuntDelay = 0; }
-    } else {
+
+    int prey = -1;
+    float bestd = 40.f * 256.f;
+    for (int k=0; k<ChCount; k++) {
+      TCharacter *o = &Characters[k];
+      if (k == c || !o->Health || o->StateF == 0xFF || !o->CType || !o->AI || o == indo || IsOnWater(o)) continue;
+      int role = GetCombatInfo(o).Role;
+      if (role != ROLE_PREY && role != ROLE_DEFENDER) continue;
+      float d = CharacterDistance(r, o);
+      if (d < bestd) { bestd = d; prey = k; }
+    }
+    if (prey < 0 && target >= 0 && target < ChCount && target != c && Characters[target].Health && !IA_IsRaptor(&Characters[target]))
+      prey = target;
+
+    if (prey >= 0 && r->State == 0) {
+      Engage(c, prey);
+      r->HuntDelay = 0;
+    } else if (prey < 0) {
       r->CombatTarget = -1;
       r->State = 2;
       r->AfraidTime = 45 * 1000;
@@ -820,4 +901,165 @@ void Combat_CommandRaptors(TCharacter *indo, int target)
     }
     LogEvent(r, "obeys the roar of the", indo);
   }
+}
+
+
+// Every other one of the species of `cptr` answers its call. They go after `target` (a character) or the hunter (-1)
+// and do not give up for a while.
+void Combat_CallKin(TCharacter *cptr, int target)
+{
+  int index = (int)(cptr - Characters);
+  for (int c=0; c<ChCount; c++) {
+    TCharacter *k = &Characters[c];
+    if (c == index || k->CType != cptr->CType || !k->Health || k->StateF == 0xFF || k->NetTime || k->Captured) continue;
+    if (k->State != 0 && target >= 0) continue;
+    k->ControlTime = 45 * 1000;
+    if (target >= 0 && target < ChCount && Characters[target].Health) {
+      if (k->CombatTarget == -1) { Engage(c, target); k->HuntDelay = 0; }
+    } else if (k->State == 0) {
+      k->CombatTarget = -1;
+      k->State = 2;
+      k->AfraidTime = 45 * 1000;
+      k->NoFindCnt = 0;
+    }
+    LogEvent(k, "answers the call of its", cptr);
+  }
+}
+
+
+//=================== Indominus: flight and raptor pack ========================//
+
+BOOL PlaceCharacter(int ctype, BOOL near_player);   // Characters.cpp
+
+#define FLEE_TIME (25 * 1000)
+
+// Runs away from the hunter at full speed; TRUE while it does
+static BOOL FleeStep(TCharacter *cptr, TCombatInfo &ci)
+{
+  cptr->FleeTime -= TimeDt;
+  if (cptr->FleeTime <= 0 || !MyHealth) {
+    // it gets away from the hunter and goes back to hunting, which is how it recovers
+    cptr->FleeTime = 0;
+    cptr->State = 0;
+    cptr->AfraidTime = 0;
+    cptr->HuntDelay = 0;
+    cptr->CombatTarget = -1;
+    SetNewTargetPlace(cptr, 8048.f);
+    return FALSE;
+  }
+  cptr->State = 0;
+  cptr->CombatTarget = -1;
+  cptr->FeedTime = 0;
+
+  float dx = cptr->pos.x - PlayerX, dz = cptr->pos.z - PlayerZ;
+  float l = (float)sqrt(dx*dx + dz*dz);
+  if (l < 1.f) { dx = cptr->lookx; dz = cptr->lookz; l = 1.f; }
+
+  int _Phase = cptr->Phase, _FTime = cptr->FTime;
+  ProcessPrevPhase(cptr);
+  cptr->FTime += TimeDt;
+  int at = cptr->pinfo->Animation[cptr->Phase].AniTime;
+  BOOL newphase = FALSE;
+  if (at && cptr->FTime >= at) { cptr->FTime %= at; newphase = TRUE; }
+  SetPhase(cptr, ci.RunPhase, _Phase, _FTime);
+  MoveTowards(cptr, ci, cptr->pos.x + dx / l * 2048.f, cptr->pos.z + dz / l * 2048.f, ci.RunSpeed * ci.FleeMul);
+  if (_Phase != cptr->Phase || newphase) ActivateCharacterFx(cptr);
+  at = cptr->pinfo->Animation[cptr->Phase].AniTime;
+  if (at) cptr->FTime %= at;
+  return TRUE;
+}
+
+
+// A pack of Velociraptors shows up around the hunter and goes for him
+static void SummonRaptors(TCharacter *indo)
+{
+  int ctype = -1;
+  for (int c=0; c<TotalC; c++)
+    if (DinoInfo[c].AI == 22) { ctype = c; break; }      // Velociraptor
+  if (ctype < 0) return;
+
+  int n = 6 + rRand(4);
+  for (int i=0; i<n; i++) {
+    int idx = ChCount;
+    if (!PlaceCharacter(ctype, TRUE)) break;
+    TCharacter *r = &Characters[idx];
+    r->alpha = FindVectorAlpha(PlayerX - r->pos.x, PlayerZ - r->pos.z);
+    r->lookx = (float)cos(r->alpha);
+    r->lookz = (float)sin(r->alpha);
+    r->State = 2;
+    r->AfraidTime = 60 * 1000;
+    r->ControlTime = 60 * 1000;
+    r->HuntDelay = 0;
+    r->NoFindCnt = 0;
+  }
+  PrintLog("Combat: the Indominus Rex calls a pack of Velociraptors\n");
+}
+
+
+// Called when a shot or blast would kill (or nearly kill) a character. The Yeti and the Indominus do not die the
+// first time they are about to: they keep a sliver of life and flee from the hunter (the Yeti at top speed, calling
+// the other Yetis; the Indominus roaring and calling a pack of raptors). Hit again while they flee and they die; if
+// they come back wounded and are about to die without fleeing, they flee again. Meanwhile they hunt to recover.
+BOOL Combat_NearDeath(int dino, float power, BOOL mort)
+{
+  if (dino < 0 || dino >= ChCount || !MyHealth) return FALSE;
+  TCharacter *c = &Characters[dino];
+  if (c->Health <= 0 || c->FleeTime > 0 || c->MaxHealth <= 0) return FALSE;
+  TCombatInfo ci = GetCombatInfo(c);
+  if (!ci.NearDeath) return FALSE;
+
+  if (!mort && c->Health - power > c->MaxHealth * 0.15f) return FALSE;
+
+  c->Health = max(1, min(c->Health, (int)(c->MaxHealth * 0.12f)));
+  c->FleeTime = (ci.Roar ? FLEE_TIME : FLEE_TIME * 3 / 5) + rRand(8000);
+  c->CombatTarget = -1;
+  c->FeedTime = 0;
+  c->LeapTime = 0;
+  c->State = 0;
+  AddElements(c->pos.x, c->pos.y + 150.f * c->scale, c->pos.z, 1, 50);
+
+  if (ci.Roar) {
+    SummonRaptors(c);
+    IA_StartRoar(c, -1);          // the roar also sends every raptor on the map
+  } else if (ci.CallKin) Combat_CallKin(c, -1);
+  char t[96];
+  wsprintf(t, "The %s flees!", DinoInfo[c->CType].Name);
+  if (VectorLength(SubVectors(PlayerPos, c->pos)) < 120 * 256) AddMessage(t);
+  PrintLog("Combat: "); PrintLog(t); PrintLog("\n");
+  return TRUE;
+}
+
+
+//=================== held in the jaws ========================//
+
+// A dinosaur held by a T-Rex is carried in its mouth, struggling, until it dies or the T-Rex lets go.
+// TRUE while it is held (it does nothing else).
+static BOOL HeldStep(TCharacter *cptr)
+{
+  int h = cptr->HeldBy;
+  if (h < 0 || h >= ChCount) { cptr->HeldBy = -1; return FALSE; }
+  TCharacter *holder = &Characters[h];
+  if (!holder->Health || holder->StateF == 0xFF || holder->CombatTarget != (int)(cptr - Characters)) {
+    cptr->HeldBy = -1;
+    return FALSE;
+  }
+  float mouth = 0.55f * CharacterRadius(holder);
+  cptr->pos.x = holder->pos.x + holder->lookx * mouth;
+  cptr->pos.z = holder->pos.z + holder->lookz * mouth;
+  cptr->pos.y = holder->pos.y + ModelHeight(holder) * holder->scale * 0.55f;
+  cptr->alpha = holder->alpha + pi * 0.5f;
+  if (cptr->alpha > pi * 2) cptr->alpha -= pi * 2;
+  cptr->lookx = (float)cos(cptr->alpha);
+  cptr->lookz = (float)sin(cptr->alpha);
+  cptr->vspeed = 0.f;
+  cptr->State = 0;
+
+  TCombatInfo ci = GetCombatInfo(cptr);
+  ProcessPrevPhase(cptr);
+  cptr->FTime += TimeDt;
+  int at = cptr->pinfo->Animation[cptr->Phase].AniTime;
+  if (at && cptr->FTime >= at) cptr->FTime %= at;
+  if (cptr->Phase != ci.RunPhase) { cptr->Phase = ci.RunPhase; cptr->FTime = 0; }   // it struggles
+  cptr->beta = (float)sin(RealTime / 140.f) * 0.25f;
+  return TRUE;
 }

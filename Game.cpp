@@ -518,6 +518,7 @@ void AddShipTask(int cindex)
   if (RadarMode) score *= 0.70f;
   if (ScentMode) score *= 0.80f;
   if (CamoMode ) score *= 0.85f;
+  if (DinoInfo[Characters[cindex].CType].FixedScore > 0) score = (float)DinoInfo[Characters[cindex].CType].FixedScore;
   TrophyRoom.Score+=(int)score;
 
 
@@ -799,7 +800,7 @@ void InitEngine()
         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, NULL);	
 
 
-    Heap = HeapCreate( 0, 60000000, 64000000 );
+    Heap = HeapCreate( 0, 60000000, 0 );     // growable: the extra species and weapons no longer fit in 64 MB
     if( Heap == NULL ) {
       MessageBox(hwndMain,"Error creating heap.","Error",IDOK);     
       return; }
@@ -852,6 +853,8 @@ void InitEngine()
    }
 
 	LoadTrophy();
+	// the hunt modes come from the launcher's command line, not from what the last hunt saved
+	ScentMode = CamoMode = RadarMode = Tranq = FALSE;
 	
 	ProcessCommandLine();    
 
@@ -905,7 +908,7 @@ void ProcessSyncro()
    PrevTime = RealTime;
    Takt++;
    if (!PAUSE)
-    if (MyHealth) MyHealth+=TimeDt*4;
+    if (MyHealth) MyHealth+=(int)(TimeDt*Hunter_RegenRate());
    if (MyHealth>MAX_HEALTH) MyHealth = MAX_HEALTH;   
 }
 
@@ -1157,7 +1160,7 @@ ENDTRACE:
 
   
   if (sres!=tresChar) return;
-  AddElements(bx, by, bz, partBlood, 4 + WeapInfo[CurrentWeapon].Power*4);  
+  AddElements(bx, by, bz, partBlood, 10 + WeapInfo[CurrentWeapon].Power*6);  
   if (!Characters[ShotDino].Health) return;
 
   DamageCharacter(ShotDino, WeapInfo[CurrentWeapon].Power * Suit_DamageMul(), mort);
@@ -1170,12 +1173,17 @@ void DamageCharacter(int dino, float power, BOOL mort)
 {
   if (dino < 0 || dino >= ChCount || !Characters[dino].Health) return;
 
+  if (IceAgeMode && Combat_NearDeath(dino, power, mort)) {
+    // the Yeti / Indominus Rex is about to die: it flees instead (its health was set there)
+  } else {
   if (mort) Characters[dino].Health = 0; 
        else Characters[dino].Health-=power;
   if (Characters[dino].Health<0) Characters[dino].Health=0;
+  }
 
     
    if (!Characters[dino].Health) {	 	 
+	   Characters_BloodOnDeath(&Characters[dino]);
 	   if (Characters[dino].AI>=10) {
 	   TrophyRoom.Last.success++;
 	   AddShipTask(dino);	   

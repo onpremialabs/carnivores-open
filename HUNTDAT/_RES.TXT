@@ -323,6 +323,7 @@ characters {
  radius    = 560
  health    = 18
  basescore = 50
+ fixedscore = 10000
  smell     = 0.95 
  hear      = 1.00 
  look      = 0.95
@@ -391,16 +392,16 @@ characters {
  file      = 'TIREX.CAR'
  ai        = 23
  mass      = 6
- health    = 18
+ health    = 36
  length    = 12
- radius    = 400
+ radius    = 800
  basescore = 40
  smell     = 0.85
  hear      = 0.8
  look      = 0.8
- shipdelta = 168
- scale0    = 800
- scaleA    = 600
+ shipdelta = 336
+ scale0    = 1600
+ scaleA    = 1200
  danger    = TRUE
 }
 
@@ -520,15 +521,16 @@ characters {
  ai = 30
  mass = 9
  length = 14
- radius = 520
+ radius = 900
  health = 30
  basescore = 60
+ fixedscore = 10000
  smell = 0.85
  hear = 0.8
  look = 0.8
- shipdelta = 168
- scale0 = 1500
- scaleA = 300
+ shipdelta = 336
+ scale0 = 2600
+ scaleA = 400
  wild = 0
  danger = TRUE
 }

@@ -208,10 +208,20 @@ void ResetCharacter(TCharacter *cptr)
 }
 
 
+// A dinosaur has just died: blood spurts out and it keeps bleeding on the ground for a while
+void Characters_BloodOnDeath(TCharacter *cptr)
+{
+   AddElements(cptr->pos.x, cptr->pos.y + 200.f * cptr->scale, cptr->pos.z, 1, 35);
+   AddElements(cptr->pos.x, cptr->pos.y + 100.f * cptr->scale, cptr->pos.z, 1, 45);
+   AddElements(cptr->pos.x, cptr->pos.y + 40.f  * cptr->scale, cptr->pos.z, 1, 45);
+   cptr->BloodTTime += 35000;
+}
+
+
 void AddDeadBody(TCharacter *cptr, int phase)
 {
    if (!MyHealth) return;
-   if (cptr && Suit_AbsorbHit()) return;   // armor mode: the bite does not kill
+   if (cptr && Hunter_TakeBite(cptr)) return;   // armor or health: the bite does not kill (yet)
 
    if (ExitTime)
 	  AddMessage("Transportation cancelled.");  
@@ -234,6 +244,9 @@ void AddDeadBody(TCharacter *cptr, int phase)
 
    Characters[ChCount].Health = 0;
    MyHealth = 0;
+   Characters[ChCount].BloodTTime = 25000;   // the hunter bleeds on the ground too
+   AddElements(PlayerX, PlayerY + HeadY * 0.5f, PlayerZ, 1, 30);
+   AddElements(PlayerX, PlayerY + 40.f, PlayerZ, 1, 30);
    if (cptr) {
 	 float pl = 170;
 	 if (IceAgeMode) {
@@ -4332,8 +4345,7 @@ void AnimateCharacters()
    cptr->tgtime+=TimeDt;
 
    if (cptr->tgtime > 30*1000) SetNewTargetPlace(cptr, 2048);
-   if (cptr->Health)
-	   if (cptr->BloodTTime) {
+   if (cptr->BloodTTime) {
 		   cptr->BloodTTime-=TimeDt;
 		   if (cptr->BloodTTime<0) cptr->BloodTTime=0;
 
@@ -4343,7 +4355,7 @@ void AnimateCharacters()
 		   if (cptr->BloodTime>600) {
 			   cptr->BloodTime=rRand(228);
 			   AddBloodTrail(cptr);
-			   if (rRand(128) > 96) AddBloodTrail(cptr);
+			   if (rRand(128) > 96 || !cptr->Health) AddBloodTrail(cptr);
 		   }
 	   }
 
@@ -4671,7 +4683,7 @@ replace3:
 	   if (TargetDino & (1<<c)) TDi[TC++]=c;
    
    
-   MC = 8 + OptDens/30 + rRand(6);
+   MC = (8 + OptDens/30 + rRand(6)) * 3;     // three times as many dinosaurs
    tr = 0;
    
    //======== main =========//
