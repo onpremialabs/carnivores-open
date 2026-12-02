@@ -2,14 +2,19 @@
 .SYNOPSIS
     Genera CarnivoresMenu.exe (menu de caza con todas las criaturas) con PyInstaller.
 .DESCRIPTION
-    Usa el entorno tools\.venv (el mismo que el Model Studio) y deja el .exe en la raiz del juego,
+    Usa el entorno tools\.venv (el mismo que el Model Studio; lo crea si falta) y deja el .exe en la raiz del juego,
     junto a HUNTDAT\, que es donde lo busca.
 #>
 $ErrorActionPreference = 'Stop'
 $tools = $PSScriptRoot
 $root = Split-Path $tools -Parent
 $python = Join-Path $tools '.venv\Scripts\python.exe'
-if (-not (Test-Path $python)) { Write-Error 'Primero ejecuta tools\build_studio.ps1 para crear tools\.venv.' }
+if (-not (Test-Path $python)) {
+    $venv = Join-Path $tools '.venv'
+    if (Get-Command py -ErrorAction SilentlyContinue) { & py -3 -m venv $venv }
+    else { & python -m venv $venv }
+    if (-not (Test-Path $python)) { Write-Error 'No se pudo crear tools\.venv: hace falta Python 3.10 o superior.' }
+}
 & $python -m pip install --quiet pillow pyinstaller
 $work = Join-Path $tools 'build'
 $ErrorActionPreference = 'Continue'

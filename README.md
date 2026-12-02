@@ -34,7 +34,7 @@ A mano, los pasos son estos, en una carpeta con una instalación de **Carnivores
 | Imágenes y fichas de las criaturas añadidas en el menú | `python tools\make_menu_extras.py` | `HUNTDAT\MENU\PICS\Dino11..21.TGA` y `TXT\DINO11..21` |
 | Carnivores Model Studio | `.\tools\build_studio.ps1` | `tools\TrellisStudio.exe` |
 
-No se genera un `.exe` del juego: el juego se abre con `IceAge.exe`, el lanzador original (parcheado con el comando de arriba), que ejecuta el `.ren`. Los modelos de las criaturas de Carnivores 1/2 (`ALLO.CAR`, `TIREX.CAR`...) y sus entradas en `_RES.TXT` se copian a mano a `HUNTDAT\`; el Indominus Rex está en `models\Indominus_Rex\INDOMINU.CAR`.
+El motor no se genera como `.exe`: lo abre un menú, que ejecuta el `.ren`. Si está `IceAge.exe` (el lanzador original), `start.bat` lo parchea; si no, genera `CarnivoresMenu.exe`, un menú propio (`.\tools\build_launcher.ps1`). Los modelos de las criaturas de Carnivores 1/2 (`ALLO.CAR`, `TIREX.CAR`...) y sus entradas en `_RES.TXT` se copian a mano a `HUNTDAT\`; el Indominus Rex está en `models\Indominus_Rex\INDOMINU.CAR`.
 
 ## Si el juego no arranca
 
