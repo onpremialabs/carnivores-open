@@ -1649,6 +1649,9 @@ void LoadTrophy()
 	HANDLE hfile = CreateFile(fname, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hfile==INVALID_HANDLE_VALUE) {
 		PrintLog("===> Error loading trophy!\n");
+		// no save yet: without a resolution the software renderer crashes on a 0x0 mode
+		OptRes = 3;
+		SetupRes();
 		return;
 	}
 	ReadFile(hfile, &TrophyRoom, sizeof(TrophyRoom), &l, NULL);
