@@ -444,7 +444,7 @@ void ProcessCommandLine()
 	 if (strstr(s,"reg=")) TrophyRoom.RegNumber = atoi(&s[4]); 
      if (strstr(s,"prj=")) strcpy(ProjectName, (s+4)); 
 	 if (strstr(s,"din=")) TargetDino = (atoi(&s[4])*1024) | (TargetDino & 0xFFF00000);
-	 if (strstr(s,"ext=")) TargetDino = (TargetDino & 0x000FFFFF) | (atoi(&s[4]) << 20);   // species added after the Ice Age ones: AI 20..29
+	 if (strstr(s,"ext=")) TargetDino = (TargetDino & 0x000FFFFF) | (atoi(&s[4]) << 20);   // species added after the Ice Age ones: AI 20..31
 	 if (strstr(s,"wep=")) WeaponPres = atoi(&s[4]);	 
 	 if (strstr(s,"dtm=")) OptDayNight  = atoi(&s[4]);
 	 if (strstr(s,"test=")) TestDino = atoi(&s[5]) + 1;
