@@ -6,13 +6,13 @@ title Carnivores - construir todo
 rem ---------------------------------------------------------------------------
 rem  start.bat: construye todo lo necesario para jugar con los cambios de este repositorio.
 rem
-rem  Hace falta una carpeta con una instalacion de Carnivores Ice Age (IceAge.exe y HUNTDAT\)
-rem  en la que se haya copiado este repositorio, Visual Studio 2019/2022 (o las Build Tools)
-rem  y Python 3.10 o superior.
+rem  Hacen falta los datos del juego (HUNTDAT\), Visual Studio 2019/2022 (o las Build Tools)
+rem  y Python 3.10 o superior. IceAge.exe es opcional.
 rem
-rem    start.bat           compila el juego y parchea el menu (pregunta por el Model Studio)
+rem    start.bat           compila el juego y prepara el menu: parchea IceAge.exe o, si no
+rem                        esta, genera CarnivoresMenu.exe (pregunta por el Model Studio)
 rem    start.bat studio    ademas genera tools\TrellisStudio.exe sin preguntar
-rem    start.bat play      al terminar abre IceAge.exe
+rem    start.bat play      al terminar abre el menu
 rem ---------------------------------------------------------------------------
 
 set WANT_STUDIO=
@@ -50,12 +50,16 @@ echo === 3/5  Instalando las librerias de Python de las herramientas ===
 if errorlevel 1 ( echo [ERROR] No se pudieron instalar las librerias de Python. & goto :fail )
 
 echo.
-echo === 4/5  Menu original con scroll en HUNT ===
+echo === 4/5  Menu del juego ===
+set MENU=CarnivoresMenu.exe
 if exist "IceAge.exe" (
+  set MENU=IceAge.exe
   %PY% tools\patch_iceage.py IceAge.exe
   if errorlevel 1 ( echo [ERROR] Fallo el parche de IceAge.exe. Esta cerrado el juego? & goto :fail )
 ) else (
-  echo [AVISO] No hay IceAge.exe en esta carpeta: se omite el parche del menu.
+  echo No hay IceAge.exe: se genera el menu propio, CarnivoresMenu.exe.
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\build_launcher.ps1"
+  if errorlevel 1 ( echo [ERROR] No se pudo generar CarnivoresMenu.exe. Esta cerrado el menu? & goto :fail )
 )
 if exist "HUNTDAT\UTAH.CAR" (
   %PY% tools\make_menu_extras.py
@@ -80,10 +84,10 @@ if defined WANT_STUDIO (
 echo.
 echo ===========================================================================
 echo  Listo.
-echo    v_d3d.ren y v_soft.ren   el juego (se abre desde IceAge.exe; elige "Software" en Options)
-echo    IceAge.exe               menu original, parcheado (copia del original: IceAge.orig.exe)
+echo    v_d3d.ren y v_soft.ren   el juego (elige "Software" en Options)
+echo    %MENU%   abre este ejecutable para jugar
 echo ===========================================================================
-if defined WANT_PLAY if exist "IceAge.exe" start "" "IceAge.exe"
+if defined WANT_PLAY start "" "%MENU%"
 endlocal
 pause
 exit /b 0
