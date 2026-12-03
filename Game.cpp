@@ -1637,6 +1637,28 @@ void RemoveCurrentTrophy()
 }
 
 
+// The controls and options are normally written into the save by the original menu. Without it
+// every key is 0 (nothing fires or moves), so fill them in for a new or such a blank save
+static void SetDefaultControls()
+{
+	if (KeyMap.fkFire) return;
+	KeyMap.fkForward = 'W';      KeyMap.fkBackward = 'S';
+	KeyMap.fkSLeft   = 'A';      KeyMap.fkSRight   = 'D';
+	KeyMap.fkUp      = VK_UP;    KeyMap.fkDown     = VK_DOWN;
+	KeyMap.fkLeft    = VK_LEFT;  KeyMap.fkRight    = VK_RIGHT;
+	KeyMap.fkFire    = VK_LBUTTON;
+	KeyMap.fkShow    = VK_RBUTTON;
+	KeyMap.fkStrafe  = VK_CONTROL;
+	KeyMap.fkJump    = VK_SPACE;
+	KeyMap.fkRun     = VK_SHIFT;
+	KeyMap.fkCrouch  = 'X';
+	KeyMap.fkCall    = VK_MENU;
+	KeyMap.fkCCall   = 'C';
+	KeyMap.fkBinoc   = 'B';
+	OptAgres = OptDens = OptSens = OptMsSens = 128;
+}
+
+
 void LoadTrophy()
 {
     int pr = TrophyRoom.RegNumber;
@@ -1652,6 +1674,7 @@ void LoadTrophy()
 		// no save yet: without a resolution the software renderer crashes on a 0x0 mode
 		OptRes = 3;
 		SetupRes();
+		SetDefaultControls();
 		return;
 	}
 	ReadFile(hfile, &TrophyRoom, sizeof(TrophyRoom), &l, NULL);
@@ -1681,6 +1704,7 @@ void LoadTrophy()
 	ReadFile(hfile, &OptSys  , 4, &l, NULL);
 	ReadFile(hfile, &OptSound , 4, &l, NULL);
 	ReadFile(hfile, &OptRender, 4, &l, NULL);
+	SetDefaultControls();
 	
 
 	SetupRes();

@@ -131,7 +131,7 @@ Cada arma es un bloque de la sección `weapons`. El orden fija su número: las s
 |---|---|
 | `name`, `file`, `pic` | Nombre, modelo `.CAR` en `HUNTDAT\WEAPONS\` e icono de munición `.TGA` |
 | `power`, `prec`, `loud`, `rate`, `shots`, `reload`, `trace`, `optic`, `fall` | Estadísticas de las armas de fuego (daño, precisión, ruido, cadencia, munición, recarga, perdigones, mira, caída) |
-| `extra = 1` | El arma se lleva siempre. Sin esto solo entra si el lanzador la selecciona (`wep=`), y su menú solo conoce las seis originales |
+| `extra = 1` | El arma se lleva siempre con el lanzador original, cuyo menú solo conoce las seis originales. `CarnivoresMenu.exe` las lista todas y solo lleva las seleccionadas. Sin esta clave, el arma solo entra si el lanzador la selecciona (`wep=`) |
 | `type` | `'bullet'` (por defecto), `'grenade'`, `'knife'` o `'net'` |
 | `speed` | Velocidad de lanzamiento (unidades/ms) |
 | `radius` | Granada: radio de la explosión. Red: alcance para atrapar (unidades; 256 = una celda) |

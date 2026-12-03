@@ -118,7 +118,7 @@ class App(tk.Tk):
         # estado de la caza
         self.sel_area = 0
         self.sel_ani = {self.species[0]['ai']} if self.species else set()
-        self.sel_wep = set(range(len(weapons)))
+        self.sel_wep = {0} if weapons else set()
         self.sel_equ = set()
         self.time = 1            # 0 amanecer, 1 dia, 2 noche
         self.tranq = False
@@ -457,7 +457,7 @@ class App(tk.Tk):
                 din |= 1 << (ai - 10)
             else:
                 ext |= 1 << (ai - 20)
-        wep = sum(1 << i for i in self.sel_wep)
+        wep = sum(1 << i for i in self.sel_wep) | (1 << 30)    # 1<<30: carry only these, not the "extra" ones
         args = ['prj=HUNTDAT\\AREAS\\%s' % self.areas[self.sel_area], 'reg=0', 'din=%d' % din, 'ext=%d' % ext,
                 'wep=%d' % wep, 'dtm=%d' % self.time]
         if self.tranq:
