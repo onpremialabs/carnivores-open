@@ -3525,7 +3525,7 @@ void DrawHMap()
   if (RadarMode)
   for (c=0; c<ChCount; c++) {
   if (Characters[c].AI<10) continue;
-  if (! (TargetDino & (1<<Characters[c].AI)) ) continue;
+  if (!IS_TARGET(Characters[c].AI)) continue;
    
    if (!Characters[c].Health) continue;
    xx = VideoCX - 128 + (int)Characters[c].pos.x / 1024;

@@ -1409,10 +1409,10 @@ void LoadCharacters()
 	}
 
 	// species added past the Ice Age ones (AI 20..29) borrow the call icon and sounds of slot (AI-20)+10
-	for (c=10; c<32; c++) 
-		if (TargetDino & (1<<c)) 	
+	for (c=10; c<MAX_SPECIES; c++) 
+		if (IS_TARGET(c)) 	
 			if (!DinoInfo[AI_to_CIndex[c]].CallIcon.lpImage) {		
-			  wsprintf(logt, "HUNTDAT\\MENU\\PICS\\call%d.tga", (c<20 ? c : (c<30 ? c-10 : c-20))-9);
+			  wsprintf(logt, "HUNTDAT\\MENU\\PICS\\call%d.tga", (10 + (c-10)%10)-9);
 	          LoadPictureTGA(DinoInfo[AI_to_CIndex[c]].CallIcon, logt); 
 			  conv_pic(DinoInfo[AI_to_CIndex[c]].CallIcon);
 			}
@@ -1436,10 +1436,10 @@ void LoadCharacters()
 			
 	}
 
-    for (c=10; c<32; c++) 
-		if (TargetDino & (1<<c))
+    for (c=10; c<MAX_SPECIES; c++) 
+		if (IS_TARGET(c))
 			if (!fxCall[c-10][0].lpData) {
-				int cs = (c<20 ? c : (c<30 ? c-10 : c-20));
+				int cs = (10 + (c-10)%10);
 				wsprintf(logt,"HUNTDAT\\SOUNDFX\\CALLS\\call%d_a.wav", (cs-9));
 				LoadWav(logt, fxCall[c-10][0]);
 				wsprintf(logt,"HUNTDAT\\SOUNDFX\\CALLS\\call%d_b.wav", (cs-9));
@@ -1902,24 +1902,24 @@ void ReadWeapons(FILE *stream)
 void ReadCharacters(FILE *stream)
 {
 	TotalC = 0;
-	TDinoInfo extra;  // blocks past the 32nd are read here and dropped
+	TDinoInfo extra;  // blocks past the 64th are read here and dropped
 	ZeroMemory(&extra, sizeof(extra));
 	char line[256], key[32], *value;
     while (fgets( line, 255, stream)) 
 	{
 		if (strstr(line, "}")) break;
 		if (strstr(line, "{")) {
-			TDinoInfo *d = (TotalC < 32) ? &DinoInfo[TotalC] : &extra;
+			TDinoInfo *d = (TotalC < MAX_SPECIES) ? &DinoInfo[TotalC] : &extra;
 			while (fgets( line, 255, stream)) {
 				if (strstr(line, "}")) {
 					// The Utahraptor of section 13.4 predates "like"/"wild"
 					if (d->AI == AI_UTAH && !d->Like) { d->Like = AI_VELO; if (!d->Wild) d->Wild = 3; }
 					// The Ice Age animals (they have a Yeti) use their own AI, see IceAge.cpp
 					if (!stricmp(d->FName, "bigfoot.car") || !stricmp(d->Name, "Yeti")) IceAgeMode = TRUE;
-					if (TotalC < 32 && d->AI >= 0 && d->AI < 32) {
+					if (TotalC < MAX_SPECIES && d->AI >= 0 && d->AI < MAX_SPECIES) {
 						AI_to_CIndex[d->AI] = TotalC;
 						TotalC++;
-					} else PrintLog("_res.txt: character ignored (more than 32, or ai out of 0..31)\n");
+					} else PrintLog("_res.txt: character ignored (more than 64, or ai out of 0..63)\n");
 					break; 
 				}
 

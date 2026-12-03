@@ -551,6 +551,23 @@ characters {
  scaleA = 600
  danger = TRUE
 }
+{
+ name = 'Titan de Hierro'
+ file = 'TITAN.CAR'
+ ai = 32
+ mass = 12
+ length = 16
+ radius = 1000
+ health = 80
+ basescore = 80
+ smell = 0.8
+ hear = 0.8
+ look = 0.7
+ shipdelta = 360
+ scale0 = 2100
+ scaleA = 300
+ danger = TRUE
+}
 } //===== end of characters ==========//
 
 

@@ -1056,7 +1056,7 @@ void d3dDetectCaps()
 		    conv_pic555(TrophyExit);		    
 			conv_pic555(MapPic);		
 		    conv_pic555(TrophyPic); 
-			for (int c=0; c<32; c++) 
+			for (int c=0; c<MAX_SPECIES; c++) 
 				if (DinoInfo[c].CallIcon.W)
 					conv_pic555(DinoInfo[c].CallIcon);
 
@@ -4587,7 +4587,7 @@ void DrawHMap()
   if (RadarMode)
   for (c=0; c<ChCount; c++) {   
    if (Characters[c].AI<10) continue;
-   if (! (TargetDino & (1<<Characters[c].AI)) ) continue;
+   if (!IS_TARGET(Characters[c].AI)) continue;
    if (!Characters[c].Health) continue;
    xx = VideoCX - 128 + (int)Characters[c].pos.x / 1024;
    yy = VideoCY - 128 + (int)Characters[c].pos.z / 1024;

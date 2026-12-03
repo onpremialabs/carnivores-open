@@ -182,17 +182,23 @@ La nave recoge **a todos los dinosaurios muertos**, sea cual sea la causa (dispa
 5. **Probar en escenario:** abre una partida en la zona elegida, con tres ejemplares junto al cazador o con el arma nueva en la mano.
 
 - **Token de Hugging Face:** sin cuenta, la cuota gratuita de GPU del Space se agota enseguida. Crea un token gratuito en <https://huggingface.co/settings/tokens> y pégalo en "Token HF" (o defínelo como variable de entorno `HF_TOKEN`).
-- **Especies nuevas en `_RES.TXT`:** usan un número de IA propio a partir de 20 (del 10 al 19 son las del menú de caza) y dos claves nuevas: `like = <IA>` (se comporta y se anima como esa especie) y `wild = <n>` (cuántos aparecen libres en cada partida). Caben 32 especies y 10 armas en total.
+- **Especies nuevas en `_RES.TXT`:** usan un número de IA propio a partir de 20 (del 10 al 19 son las del menú de caza) y dos claves nuevas: `like = <IA>` (se comporta y se anima como esa especie) y `wild = <n>` (cuántos aparecen libres en cada partida). Caben 64 especies y 10 armas en total.
 - **Línea de comandos**, para automatizar: `tools\modelgen_cli.py` hace los mismos pasos (`python tools\modelgen_cli.py --help`).
 - **Generar el `.exe`:** `tools\build_studio.ps1` (crea `tools\.venv` con las dependencias y empaqueta con PyInstaller).
 
 ## Spinosaurus
 
-Modelo propio (AI 31) generado a partir de `TIREX.CAR` con `python tools\make_spinosaurus.py`: hocico largo, vela dorsal y otra piel. Usa las animaciones del T-Rex. Se elige en `CarnivoresMenu.exe`; el menú original parcheado no lo lista. Era el último número de especie cazable libre (10 a 31).
+Modelo propio (AI 31) generado a partir de `TIREX.CAR` con `python tools\make_spinosaurus.py`: hocico largo, vela dorsal y otra piel. Usa las animaciones del T-Rex. Se elige en `CarnivoresMenu.exe`; el menú original parcheado no lo lista. 
 
 ## Obsidiana
 
 Híbrido original (AI 30) generado desde `TIREX.CAR` con `python tools\make_obsidiana.py`: piel negra azulada, franjas ámbar y cresta de placas de hueso. Reemplaza en `_RES.TXT` al Indominus Rex y conserva su comportamiento. Es rival del Spinosaurus.
+
+## Titan de Hierro
+
+Criatura original (AI 32) generada desde `TIREX.CAR` con `python tools\make_titan.py`: cabeza enorme blindada, cuerpo ancho, remaches en el lomo, maza en la cola y piel gris con manchas de orin. Lenta y muy resistente. Es rival de la Obsidiana y del Spinosaurus.
+
+El motor admite 64 especies: numeros de IA de 0 a 63 y 64 bloques de personajes en `_RES.TXT`. `CarnivoresMenu.exe` las lista todas; el menu original parcheado no llega a las nuevas.
 
 ## Utahraptor
 

@@ -2,7 +2,7 @@
 
 Usa los mismos graficos de HUNTDAT\\MENU (pantalla principal, pantalla de caza con LOCATIONS /
 ANIMALS / WEAPONS / EQUIPMENT, opciones, creditos y salir). La diferencia: el panel ANIMALS no esta
-limitado a 10 criaturas. Lee HUNTDAT\\_RES.TXT y lista todas (AI 10..31), con scroll.
+limitado a 10 criaturas. Lee HUNTDAT\\_RES.TXT y lista todas (AI 10..63), con scroll.
 
 Abre el juego (v_soft.ren o v_d3d.ren) con los mismos parametros que el lanzador original
 (prj=, reg=, din=, wep=, dtm=, flags) mas ext= para las criaturas a partir de la AI 20.
@@ -107,7 +107,7 @@ class App(tk.Tk):
 
         chars, weapons = read_res(os.path.join(game, 'HUNTDAT', '_RES.TXT'))
         self.species = sorted((c | {'ai': int(c['ai'])} for c in chars
-                               if c.get('ai', '').isdigit() and 10 <= int(c['ai']) <= 31),
+                               if c.get('ai', '').isdigit() and 10 <= int(c['ai']) <= 63),
                               key=lambda c: c['ai'])
         self.weapons = weapons
         areas_dir = os.path.join(game, 'HUNTDAT', 'AREAS')

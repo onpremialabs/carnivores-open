@@ -288,7 +288,8 @@ static BOOL IsRival(TCharacter *a, TCharacter *b)
 {
   if (!IceAgeMode) return FALSE;
   if ((a->AI == 19 && b->AI == 23) || (a->AI == 23 && b->AI == 19)) return TRUE;
-  return (a->AI == 30 && b->AI == 31) || (a->AI == 31 && b->AI == 30);
+  // the three giants of the added species: Obsidiana (30), Spinosaurus (31) and Iron Titan (32)
+  return a->AI >= 30 && a->AI <= 32 && b->AI >= 30 && b->AI <= 32 && a->AI != b->AI;
 }
 
 // How attractive a target is for a predator: lower is better (roughly a distance)
