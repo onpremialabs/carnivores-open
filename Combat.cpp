@@ -282,7 +282,7 @@ static void LogEvent(TCharacter *a, char *what, TCharacter *b)
 }
 
 
-// The Yeti and the T-Rex are enemies, and so are the Spinosaurus (31) and the Indominus Rex (30): they fight
+// The Yeti and the T-Rex are enemies, and so are the Spinosaurus (31) and the Obsidiana (30): they fight
 // whenever they meet (Ice Age data only)
 static BOOL IsRival(TCharacter *a, TCharacter *b)
 {
@@ -995,7 +995,7 @@ static void SummonRaptors(TCharacter *indo)
     r->HuntDelay = 0;
     r->NoFindCnt = 0;
   }
-  PrintLog("Combat: the Indominus Rex calls a pack of Velociraptors\n");
+  PrintLog("Combat: the Obsidiana calls a pack of Velociraptors\n");
 }
 
 

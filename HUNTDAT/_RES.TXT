@@ -516,21 +516,21 @@ characters {
 }
 
 {
- name = 'Indominus Rex'
- file = 'INDOMINU.CAR'
+ name = 'Obsidiana'
+ file = 'OBSIDIAN.CAR'
  ai = 30
  mass = 9
  length = 14
- radius = 520
+ radius = 900
  health = 30
  basescore = 60
  fixedscore = 10000
  smell = 0.85
  hear = 0.8
  look = 0.8
- shipdelta = 168
- scale0 = 1500
- scaleA = 300
+ shipdelta = 336
+ scale0 = 2200
+ scaleA = 400
  wild = 0
  danger = TRUE
 }

@@ -706,7 +706,7 @@ void IA_StartRoar(TCharacter *cptr, int target)
   if (fx != -1 && !UNDERWATER &&
       VectorLength(SubVectors(PlayerPos, cptr->pos)) < 120 * 256)     // the roar carries much farther than a normal sound
     AddVoice3d(cptr->pinfo->SoundFX[fx].length, cptr->pinfo->SoundFX[fx].lpData, cptr->pos.x, cptr->pos.y, cptr->pos.z);
-  if (VectorLength(SubVectors(PlayerPos, cptr->pos)) < 90 * 256) AddMessage("The Indominus Rex roars!");
-  PrintLog("Combat: the Indominus Rex roars\n");
+  if (VectorLength(SubVectors(PlayerPos, cptr->pos)) < 90 * 256) AddMessage("The Obsidiana roars!");
+  PrintLog("Combat: the Obsidiana roars\n");
   Combat_CommandRaptors(cptr, target);
 }
