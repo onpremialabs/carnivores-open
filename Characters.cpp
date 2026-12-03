@@ -4610,8 +4610,8 @@ void PlaceCharacters()
 	PrintLog("Placing...");
 	IceAgeAmbientCount = (IceAgeMode && DinoInfo[AI_to_CIndex[3]].AI == 3 && AI_to_CIndex[3]) ? 3 : 2;
 
-	for (c=10; c<32; c++)
-		if ( (TargetDino & (1<<c))!=0 ) { TargetCall=c; break; }
+	for (c=10; c<MAX_SPECIES; c++)
+		if ( IS_TARGET(c) ) { TargetCall=c; break; }
 	    
 	
     //======== lohs =========//
@@ -4676,11 +4676,11 @@ replace3:
 
 
    int TC = 0;
-   int TDi[32];
+   int TDi[MAX_SPECIES];
    TDi[0] = 10;
    BOOL IndoPlaced = FALSE;     // only one Indominus Rex, however many hunt slots there are
-   for (c=10; c<32; c++)
-	   if (TargetDino & (1<<c)) TDi[TC++]=c;
+   for (c=10; c<MAX_SPECIES; c++)
+	   if (IS_TARGET(c)) TDi[TC++]=c;
    
    
    MC = (8 + OptDens/30 + rRand(6)) * 3;     // three times as many dinosaurs
@@ -4726,7 +4726,7 @@ replace2:
    for (c=0; c<TotalC; c++) {
      int wn = DinoInfo[c].Wild;
      if (IceAgeMode && DinoInfo[c].AI == 30)      // the Indominus Rex: if it was not bought for the hunt, it may show up anyway
-       wn = (!(TargetDino & (1<<30)) && rRand(99) < 50) ? 1 : 0;
+       wn = (!IS_TARGET(30) && rRand(99) < 50) ? 1 : 0;
      else if (IceAgeMode && !wn) {   // predators that roam every hunt, the Yeti among them
        const TIAProf *P = IA_GetProfile(DinoInfo[c].AI);
        if (P) wn = P->Wild;

@@ -66,12 +66,12 @@ HUNTER1.CAR: 3 bronto 4 hog 5 wolf 6 rhino 7 diatryma 8 deer 9 smilodon 10 mammo
 */
 const TIAProf* IA_GetProfile(int ai)
 {
-  static TIAProf prof[32];
+  static TIAProf prof[MAX_SPECIES];
   static BOOL ready = FALSE;
   if (!ready) {
     ready = TRUE;
     ZeroMemory(prof, sizeof(prof));
-    for (int i=0; i<32; i++) prof[i].AI = -1;
+    for (int i=0; i<MAX_SPECIES; i++) prof[i].AI = -1;
 
     //                  AI Mode        Wlk Run I1 I2 I3 Die Slp Her Jmp  HAn HFwd   Walk  Run   Turn SMul  BLk  GLk  BLm   GLm  Smart  HP Dmg Rate  Pack HuntK Wild
     SetProf(prof[ 1],  1, IA_FLEE,      0, 1, 2, 3, 4,  5,  6, -1, -1,  -1,   0,  0.35f, 1.30f, 1.0f, 1.0f,  48,  24, 0.6f, 0.4f, FALSE,  3, 0,    0, FALSE, 1.0f, 0);
@@ -93,6 +93,7 @@ const TIAProf* IA_GetProfile(int ai)
     SetProf(prof[22], 22, IA_HUNT,      1, 0, 6, 6,-1,  5,  7,  6,  4,   0,-170,  0.43f, 1.20f, 1.4f, 1.0f,  48,  24, 0.5f, 0.4f, FALSE,  6, 1,  800, TRUE,  1.0f, 0);
     SetProf(prof[23], 23, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-250,  0.76f, 2.49f, 0.9f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 60, 4, 1400, FALSE, 1.0f, 0);
     SetProf(prof[31], 31, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-250,  0.70f, 2.20f, 1.1f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 50, 4, 1200, FALSE, 1.0f, 0);   // Spinosaurus
+    SetProf(prof[32], 32, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-320,  0.55f, 1.70f, 0.7f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 100, 8, 1600, FALSE, 1.0f, 0);   // Iron Titan
     SetProf(prof[24], 24, IA_DEFEND,    1, 0, 3, 4,-1,  2,  5, -1, -1,  -1,   0,  0.36f, 0.96f, 0.8f, 1.0f, 128,  64, 0.6f, 0.4f, FALSE, 14, 2, 1800, FALSE, 1.0f, 0);
     SetProf(prof[25], 25, IA_DEFEND,    1, 0, 2, 3, 4,  5,  6, -1, -1,  -1,   0,  0.30f, 1.20f, 1.0f, 1.0f, 128,  64, 0.6f, 0.3f, FALSE, 16, 3, 1500, FALSE, 1.0f, 0);
     SetProf(prof[26], 26, IA_FLEE,      0, 1, 2, 3,-1,  4,  5, -1, -1,  -1,   0,  0.40f, 1.60f, 1.0f, 1.0f, 128,  64, 0.6f, 0.4f, FALSE,  6, 0,    0, FALSE, 1.0f, 0);
@@ -116,7 +117,7 @@ const TIAProf* IA_GetProfile(int ai)
     prof[30].NearDeath = TRUE; prof[30].Heals = TRUE; prof[30].FleeMul = 1.1f;
     prof[30].Ambush = TRUE; prof[30].Roar = TRUE; prof[30].RoarPhase = 2; prof[30].Sense = 60.f;
   }
-  if (ai < 0 || ai >= 32 || prof[ai].AI == -1) return NULL;
+  if (ai < 0 || ai >= MAX_SPECIES || prof[ai].AI == -1) return NULL;
   return &prof[ai];
 }
 

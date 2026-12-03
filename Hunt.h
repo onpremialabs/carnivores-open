@@ -757,7 +757,7 @@ _EXTORNOT   int     KeyFlags, _shotcounter;
 _EXTORNOT   TMessageList MessageList;
 _EXTORNOT   char    ProjectName[128];
 _EXTORNOT   int     _GameState;
-_EXTORNOT   TSFX    fxCall[32][3], fxScream[4];
+_EXTORNOT   TSFX    fxCall[64][3], fxScream[4];
 _EXTORNOT   TSFX    fxUnderwater, fxWaterIn, fxWaterOut, fxJump, fxStep[3], fxStepW[3];
 //========== map =====================//
 _EXTORNOT   byte HMap[ctMapSize][ctMapSize];
@@ -793,7 +793,12 @@ _EXTORNOT   TAmbient Ambient[256];
 _EXTORNOT   TSFX     RandSound[256];
 
 //========= GAME ====================//
-_EXTORNOT int TargetDino, TargetArea, TargetWeapon, WeaponPres, TargetCall,
+// Species: AI numbers and entries of _RES.TXT go from 0 to MAX_SPECIES-1. The hunt selection is one bit per AI
+#define MAX_SPECIES 64
+#define SPECIES_BIT(ai) (((__int64)1) << (ai))
+#define IS_TARGET(ai) ((int)((TargetDino >> (ai)) & 1))
+_EXTORNOT __int64 TargetDino;
+_EXTORNOT int TargetArea, TargetWeapon, WeaponPres, TargetCall,
               TrophyTime, ObservMode, Tranq, ObjectsOnLook,
 			  CurrentWeapon, ShotsLeft[10], AmmoMag[10];
 
@@ -829,7 +834,7 @@ _EXTORNOT TModel *SunModel;
 _EXTORNOT TCharacterInfo WCircleModel;
 _EXTORNOT TModel *CompasModel;
 _EXTORNOT TModel *Binocular;
-_EXTORNOT TDinoInfo DinoInfo[32];
+_EXTORNOT TDinoInfo DinoInfo[MAX_SPECIES];
 _EXTORNOT TWeapInfo WeapInfo[MAX_WEAPONS];
 
 // selected in the launcher (WeaponPres bitmask) or flagged "extra" in _RES.TXT. A launcher that lists every
@@ -837,13 +842,13 @@ _EXTORNOT TWeapInfo WeapInfo[MAX_WEAPONS];
 #define WEAPONS_EXACT (1<<30)
 #define WEAPON_AVAILABLE(w) ( ((w) < TotalW) && ( (WeaponPres & (1<<(w))) || (WeapInfo[w].Extra && !(WeaponPres & WEAPONS_EXACT)) ) )
 _EXTORNOT TCharacterInfo ShipModel;
-_EXTORNOT int AI_to_CIndex[32];
+_EXTORNOT int AI_to_CIndex[MAX_SPECIES];
 _EXTORNOT BOOL IceAgeMode;   // set by ReadCharacters() when the species are the Ice Age ones
 _EXTORNOT int ChCount, WCCount, ElCount,
               ShotDino, TrophyBody;
 _EXTORNOT TCharacterInfo WindModel;
 _EXTORNOT TCharacterInfo PlayerInfo;
-_EXTORNOT TCharacterInfo ChInfo[32];
+_EXTORNOT TCharacterInfo ChInfo[MAX_SPECIES];
 _EXTORNOT TCharacter     Characters[256];
 _EXTORNOT TWCircle       WCircles[128];
 _EXTORNOT TDemoPoint     DemoPoint;

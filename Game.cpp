@@ -443,8 +443,8 @@ void ProcessCommandLine()
      if (strstr(s,"y=")) { PlayerZ = (float)atof(&s[2])*256.f; LockLanding = TRUE; }          
 	 if (strstr(s,"reg=")) TrophyRoom.RegNumber = atoi(&s[4]); 
      if (strstr(s,"prj=")) strcpy(ProjectName, (s+4)); 
-	 if (strstr(s,"din=")) TargetDino = (atoi(&s[4])*1024) | (TargetDino & 0xFFF00000);
-	 if (strstr(s,"ext=")) TargetDino = (TargetDino & 0x000FFFFF) | (atoi(&s[4]) << 20);   // species added after the Ice Age ones: AI 20..31
+	 if (strstr(s,"din=")) TargetDino = ((atoi(&s[4])*1024) & 0xFFFFF) | (TargetDino & ~(__int64)0xFFFFF);
+	 if (strstr(s,"ext=")) TargetDino = (TargetDino & 0xFFFFF) | (_atoi64(&s[4]) << 20);   // species added after the Ice Age ones: AI 20..63
 	 if (strstr(s,"wep=")) WeaponPres = atoi(&s[4]);	 
 	 if (strstr(s,"dtm=")) OptDayNight  = atoi(&s[4]);
 	 if (strstr(s,"test=")) TestDino = atoi(&s[5]) + 1;
@@ -512,7 +512,7 @@ void AddShipTask(int cindex)
   if (TrophyRoom.Last.success>1)
 	  score*=(1.f + TrophyRoom.Last.success / 10.f);
 
-  if (!(TargetDino & (1<<Characters[cindex].AI)) ) score/=2.f;
+  if (!IS_TARGET(Characters[cindex].AI) ) score/=2.f;
 
   if (Tranq    ) score *= 1.25f;
   if (RadarMode) score *= 0.70f;
@@ -602,7 +602,7 @@ void HideWeapon()
 
 void InitGameInfo()
 {
-	for (int c=0; c<32; c++) {
+	for (int c=0; c<MAX_SPECIES; c++) {
 		DinoInfo[c].Scale0 = 800;
 		DinoInfo[c].ScaleA = 600;
 		DinoInfo[c].ShDelta = 0;
@@ -811,7 +811,7 @@ void InitEngine()
     WaterG = 38;
     WaterB = 46;
     WaterA = 10;
-	TargetDino = 1<<10;
+	TargetDino = SPECIES_BIT(10);
 	TargetCall = 10;
 	WeaponPres = 1;
     MessageList.timeleft = 0;

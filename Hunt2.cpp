@@ -647,10 +647,10 @@ void ChangeCall()
 {
 	if (!TargetDino) return;
 	if (ChCallTime)
-	for (int t=0; t<32; t++) {
+	for (int t=0; t<MAX_SPECIES; t++) {
 		TargetCall++;
-		if (TargetCall>31) TargetCall=10;
-		if (TargetDino & (1<<TargetCall)) break;
+		if (TargetCall>=MAX_SPECIES) TargetCall=10;
+		if (IS_TARGET(TargetCall)) break;
 	}
 	//wsprintf(logt,"Call: %s", DinoInfo[ AI_to_CIndex[TargetCall] ].Name);
 	//AddMessage(logt);
