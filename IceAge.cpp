@@ -92,6 +92,7 @@ const TIAProf* IA_GetProfile(int ai)
     SetProf(prof[21], 21, IA_HUNT,      1, 0, 6, 6,-1,  5,  7,  6,  4,   0,-170,  0.43f, 1.20f, 1.2f, 1.0f,  64,  32, 0.5f, 0.4f, FALSE, 10, 2, 1000, FALSE, 1.0f, 0);
     SetProf(prof[22], 22, IA_HUNT,      1, 0, 6, 6,-1,  5,  7,  6,  4,   0,-170,  0.43f, 1.20f, 1.4f, 1.0f,  48,  24, 0.5f, 0.4f, FALSE,  6, 1,  800, TRUE,  1.0f, 0);
     SetProf(prof[23], 23, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-250,  0.76f, 2.49f, 0.9f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 60, 4, 1400, FALSE, 1.0f, 0);
+    SetProf(prof[31], 31, IA_HUNT,      1, 0, 4, 6, 5,  8,  8,  9, -1,   0,-250,  0.70f, 2.20f, 1.1f, 1.0f, 348, 324, 0.5f, 0.4f, FALSE, 50, 4, 1200, FALSE, 1.0f, 0);   // Spinosaurus
     SetProf(prof[24], 24, IA_DEFEND,    1, 0, 3, 4,-1,  2,  5, -1, -1,  -1,   0,  0.36f, 0.96f, 0.8f, 1.0f, 128,  64, 0.6f, 0.4f, FALSE, 14, 2, 1800, FALSE, 1.0f, 0);
     SetProf(prof[25], 25, IA_DEFEND,    1, 0, 2, 3, 4,  5,  6, -1, -1,  -1,   0,  0.30f, 1.20f, 1.0f, 1.0f, 128,  64, 0.6f, 0.3f, FALSE, 16, 3, 1500, FALSE, 1.0f, 0);
     SetProf(prof[26], 26, IA_FLEE,      0, 1, 2, 3,-1,  4,  5, -1, -1,  -1,   0,  0.40f, 1.60f, 1.0f, 1.0f, 128,  64, 0.6f, 0.4f, FALSE,  6, 0,    0, FALSE, 1.0f, 0);

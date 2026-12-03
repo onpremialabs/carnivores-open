@@ -25,7 +25,8 @@ SPECIES = [(11, 'UTAH', 18, 'Extremely dangerous!'), (12, 'ALLO', 12, 'Extremely
            (15, 'STEGO', 8, 'Not dangerous.'), (16, 'TRICER', 12, 'Dangerous if wounded.'),
            (17, 'PAR2', 6, 'Not dangerous.'), (18, 'PACH', 8, 'Not dangerous.'),
            (19, 'GALL', 5, 'Not dangerous.'), (20, 'MOSH', 4, 'Not dangerous.'),
-           (21, 'INDOMINU', 10000, 'Extremely dangerous! Leaps 20 m, flees and calls raptors.')]
+           (21, 'INDOMINU', 10000, 'Extremely dangerous! Leaps 20 m, flees and calls raptors.'),
+           (22, 'SPINO', 45, 'Extremely dangerous!')]
 
 footer = open(os.path.join(menu, 'PICS', 'Dino1.TGA'), 'rb').read()[-26:]
 

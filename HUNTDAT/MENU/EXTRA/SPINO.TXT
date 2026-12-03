@@ -1,0 +1,5 @@
+Name   : Spinosaurus
+Size   : length 45-50 ft
+Weight : up to 8 tons
+Diet   : fish and meat
+Points : 45

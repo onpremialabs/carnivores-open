@@ -521,17 +521,34 @@ characters {
  ai = 30
  mass = 9
  length = 14
- radius = 900
+ radius = 520
  health = 30
  basescore = 60
  fixedscore = 10000
  smell = 0.85
  hear = 0.8
  look = 0.8
- shipdelta = 336
- scale0 = 2600
- scaleA = 400
+ shipdelta = 168
+ scale0 = 1500
+ scaleA = 300
  wild = 0
+ danger = TRUE
+}
+{
+ name = 'Spinosaurus'
+ file = 'SPINO.CAR'
+ ai = 31
+ mass = 8
+ length = 15
+ radius = 850
+ health = 32
+ basescore = 45
+ smell = 0.85
+ hear = 0.8
+ look = 0.8
+ shipdelta = 336
+ scale0 = 1700
+ scaleA = 600
  danger = TRUE
 }
 } //===== end of characters ==========//

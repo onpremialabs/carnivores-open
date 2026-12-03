@@ -282,10 +282,13 @@ static void LogEvent(TCharacter *a, char *what, TCharacter *b)
 }
 
 
-// The Yeti and the T-Rex are enemies: they fight whenever they meet (Ice Age data only)
+// The Yeti and the T-Rex are enemies, and so are the Spinosaurus (31) and the Indominus Rex (30): they fight
+// whenever they meet (Ice Age data only)
 static BOOL IsRival(TCharacter *a, TCharacter *b)
 {
-  return IceAgeMode && ((a->AI == 19 && b->AI == 23) || (a->AI == 23 && b->AI == 19));
+  if (!IceAgeMode) return FALSE;
+  if ((a->AI == 19 && b->AI == 23) || (a->AI == 23 && b->AI == 19)) return TRUE;
+  return (a->AI == 30 && b->AI == 31) || (a->AI == 31 && b->AI == 30);
 }
 
 // How attractive a target is for a predator: lower is better (roughly a distance)
