@@ -832,8 +832,10 @@ _EXTORNOT TModel *Binocular;
 _EXTORNOT TDinoInfo DinoInfo[32];
 _EXTORNOT TWeapInfo WeapInfo[MAX_WEAPONS];
 
-// selected in the launcher (WeaponPres bitmask) or flagged "extra" in _RES.TXT
-#define WEAPON_AVAILABLE(w) ( ((w) < TotalW) && ( (WeaponPres & (1<<(w))) || WeapInfo[w].Extra ) )
+// selected in the launcher (WeaponPres bitmask) or flagged "extra" in _RES.TXT. A launcher that lists every
+// weapon adds WEAPONS_EXACT to wep=, and then only the selected ones are carried
+#define WEAPONS_EXACT (1<<30)
+#define WEAPON_AVAILABLE(w) ( ((w) < TotalW) && ( (WeaponPres & (1<<(w))) || (WeapInfo[w].Extra && !(WeaponPres & WEAPONS_EXACT)) ) )
 _EXTORNOT TCharacterInfo ShipModel;
 _EXTORNOT int AI_to_CIndex[32];
 _EXTORNOT BOOL IceAgeMode;   // set by ReadCharacters() when the species are the Ice Age ones
