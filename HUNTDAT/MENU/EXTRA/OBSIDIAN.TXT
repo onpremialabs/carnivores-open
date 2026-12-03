@@ -1,0 +1,5 @@
+Name   : Obsidiana
+Size   : length 45-55 ft
+Weight : up to 10 tons
+Diet   : everything on land
+Points : 60

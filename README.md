@@ -190,7 +190,9 @@ La nave recoge **a todos los dinosaurios muertos**, sea cual sea la causa (dispa
 
 Modelo propio (AI 31) generado a partir de `TIREX.CAR` con `python tools\make_spinosaurus.py`: hocico largo, vela dorsal y otra piel. Usa las animaciones del T-Rex. Se elige en `CarnivoresMenu.exe`; el menú original parcheado no lo lista. Era el último número de especie cazable libre (10 a 31).
 
-El Spinosaurus y el Indominus Rex son rivales: pelean cuando se encuentran. `HUNTDAT\INDOMINU.CAR` es la versión anterior a `tools\make_indominus.py`; ejecutar ese script la sobrescribe.
+## Obsidiana
+
+Híbrido original (AI 30) generado desde `TIREX.CAR` con `python tools\make_obsidiana.py`: piel negra azulada, franjas ámbar y cresta de placas de hueso. Reemplaza en `_RES.TXT` al Indominus Rex y conserva su comportamiento. Es rival del Spinosaurus.
 
 ## Utahraptor
 
