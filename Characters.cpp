@@ -4611,7 +4611,7 @@ void PlaceCharacters()
 	IceAgeAmbientCount = (IceAgeMode && DinoInfo[AI_to_CIndex[3]].AI == 3 && AI_to_CIndex[3]) ? 3 : 2;
 
 	for (c=10; c<32; c++)
-		if ( (TargetDino & (1<<c))>0 ) { TargetCall=c; break; }
+		if ( (TargetDino & (1<<c))!=0 ) { TargetCall=c; break; }
 	    
 	
     //======== lohs =========//

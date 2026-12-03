@@ -186,6 +186,12 @@ La nave recoge **a todos los dinosaurios muertos**, sea cual sea la causa (dispa
 - **Línea de comandos**, para automatizar: `tools\modelgen_cli.py` hace los mismos pasos (`python tools\modelgen_cli.py --help`).
 - **Generar el `.exe`:** `tools\build_studio.ps1` (crea `tools\.venv` con las dependencias y empaqueta con PyInstaller).
 
+## Spinosaurus
+
+Modelo propio (AI 31) generado a partir de `TIREX.CAR` con `python tools\make_spinosaurus.py`: hocico largo, vela dorsal y otra piel. Usa las animaciones del T-Rex. Se elige en `CarnivoresMenu.exe`; el menú original parcheado no lo lista. Era el último número de especie cazable libre (10 a 31).
+
+El Spinosaurus y el Indominus Rex son rivales: pelean cuando se encuentran. `HUNTDAT\INDOMINU.CAR` es la versión anterior a `tools\make_indominus.py`; ejecutar ese script la sobrescribe.
+
 ## Utahraptor
 
 Es un Velociraptor más grande y robusto, de piel gris azulada y voz más grave. Usa la IA del Velociraptor. Aparecen tres por partida como depredadores salvajes; no se puede elegir como presa en el menú de caza.
